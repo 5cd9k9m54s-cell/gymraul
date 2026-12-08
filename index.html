@@ -1,2208 +1,1674 @@
 <!DOCTYPE html>
-<html lang="es" class="dark">
+<html lang="es">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Rutina Gym 4 Días — Dashboard & Planificador Mensual</title>
-  <style>
-    :root {
-      --bg-950: #090d16;
-      --bg-900: #0f172a;
-      --bg-850: #131c31;
-      --bg-800: #1e293b;
-      --bg-700: #334155;
-      --border: #1e293b;
-      --border-strong: #334155;
-      --text-main: #f8fafc;
-      --text-muted: #94a3b8;
-      --text-dim: #64748b;
-      --accent: #38bdf8;
-      --accent-hover: #7dd3fc;
-      --emerald: #10b981;
-      --purple: #a855f7;
-      --amber: #f59e0b;
-      --rose: #f43f5e;
-      --indigo: #6366f1;
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
-    body {
-      background-color: var(--bg-950);
-      color: var(--text-main);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
-      line-height: 1.5;
-      min-height: 100vh;
-      -webkit-font-smoothing: antialiased;
-    }
-
-    /* Scrollbars limpios */
-    ::-webkit-scrollbar { width: 8px; height: 8px; }
-    ::-webkit-scrollbar-track { background: var(--bg-900); }
-    ::-webkit-scrollbar-thumb { background: var(--bg-700); border-radius: 999px; }
-    ::-webkit-scrollbar-thumb:hover { background: #475569; }
-
-    .container {
-      max-width: 1320px;
-      margin: 0 auto;
-      padding: 1.25rem;
-      display: flex;
-      flex-direction: column;
-      gap: 1.25rem;
-    }
-
-    @media (min-width: 768px) {
-      .container { padding: 1.75rem 2rem; gap: 1.5rem; }
-    }
-
-    .card {
-      background: var(--bg-900);
-      border: 1px solid var(--border);
-      border-radius: 1rem;
-      padding: 1.25rem;
-      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.35);
-    }
-
-    @media (min-width: 768px) {
-      .card { padding: 1.5rem; }
-    }
-
-    .badge-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.4rem;
-      padding: 0.25rem 0.7rem;
-      border-radius: 999px;
-      font-size: 0.72rem;
-      font-weight: 700;
-      letter-spacing: 0.03em;
-      background: rgba(56, 189, 248, 0.12);
-      color: var(--accent);
-      border: 1px solid rgba(56, 189, 248, 0.25);
-    }
-
-    .header-top {
-      display: flex;
-      flex-direction: column;
-      gap: 1rem;
-    }
-
-    @media (min-width: 1024px) {
-      .header-top {
-        flex-direction: row;
-        align-items: center;
-        justify-content: space-between;
-      }
-    }
-
-    h1 {
-      font-size: 1.55rem;
-      font-weight: 800;
-      letter-spacing: -0.02em;
-      margin-top: 0.35rem;
-    }
-
-    @media (min-width: 640px) {
-      h1 { font-size: 1.85rem; }
-    }
-
-    .subtitle {
-      font-size: 0.85rem;
-      color: var(--text-muted);
-      margin-top: 0.25rem;
-      max-width: 680px;
-    }
-
-    .btn-group {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.5rem;
-      align-items: center;
-    }
-
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 0.45rem;
-      padding: 0.55rem 0.9rem;
-      border-radius: 0.75rem;
-      font-size: 0.82rem;
-      font-weight: 600;
-      border: 1px solid var(--border-strong);
-      background: var(--bg-800);
-      color: var(--text-main);
-      cursor: pointer;
-      transition: all 0.15s ease;
-      text-decoration: none;
-    }
-
-    .btn:hover { background: var(--bg-700); }
-    .btn:active { transform: translateY(1px); }
-
-    .btn-primary {
-      background: var(--accent);
-      color: #06101d;
-      border-color: var(--accent);
-      font-weight: 700;
-    }
-    .btn-primary:hover { background: var(--accent-hover); }
-
-    .btn-emerald {
-      background: rgba(16, 185, 129, 0.15);
-      color: #6ee7b7;
-      border-color: rgba(16, 185, 129, 0.35);
-    }
-    .btn-emerald:hover { background: rgba(16, 185, 129, 0.25); }
-
-    .btn-danger {
-      background: rgba(244, 63, 94, 0.12);
-      color: #fda4af;
-      border-color: rgba(244, 63, 94, 0.3);
-    }
-    .btn-danger:hover { background: rgba(244, 63, 94, 0.22); }
-
-    .btn-sm { padding: 0.4rem 0.75rem; font-size: 0.78rem; }
-
-    /* Navegación principal & Selector de Mes */
-    .nav-bar {
-      display: flex;
-      flex-direction: column;
-      gap: 0.9rem;
-      padding-top: 1rem;
-      margin-top: 1rem;
-      border-top: 1px solid var(--border);
-    }
-
-    @media (min-width: 900px) {
-      .nav-bar {
-        flex-direction: row;
-        align-items: center;
-        justify-content: space-between;
-      }
-    }
-
-    .main-tabs {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.5rem;
-    }
-
-    .main-tab {
-      padding: 0.6rem 1rem;
-      border-radius: 0.75rem;
-      font-size: 0.85rem;
-      font-weight: 700;
-      border: 1px solid var(--border-strong);
-      background: var(--bg-850);
-      color: var(--text-muted);
-      cursor: pointer;
-      transition: all 0.15s ease;
-      display: inline-flex;
-      align-items: center;
-      gap: 0.45rem;
-    }
-
-    .main-tab:hover { color: var(--text-main); border-color: #475569; }
-    .main-tab.active {
-      background: rgba(56, 189, 248, 0.16);
-      color: var(--accent);
-      border-color: var(--accent);
-      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.2);
-    }
-
-    .month-switcher {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.5rem;
-      background: var(--bg-850);
-      border: 1px solid var(--border-strong);
-      padding: 0.35rem 0.5rem;
-      border-radius: 0.85rem;
-      align-self: flex-start;
-    }
-
-    .month-label {
-      min-width: 145px;
-      text-align: center;
-      font-weight: 700;
-      font-size: 0.9rem;
-      color: var(--text-main);
-      text-transform: capitalize;
-    }
-
-    /* Banner notificaciones */
-    .banner {
-      margin-top: 0.9rem;
-      padding: 0.65rem 1rem;
-      border-radius: 0.75rem;
-      font-size: 0.83rem;
-      font-weight: 600;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 0.75rem;
-      border: 1px solid transparent;
-    }
-    .banner.hidden { display: none; }
-    .banner.info { background: rgba(56, 189, 248, 0.12); border-color: rgba(56, 189, 248, 0.3); color: #bae6fd; }
-    .banner.success { background: rgba(16, 185, 129, 0.12); border-color: rgba(16, 185, 129, 0.3); color: #a7f3d0; }
-    .banner.error { background: rgba(244, 63, 94, 0.12); border-color: rgba(244, 63, 94, 0.3); color: #fecdd3; }
-
-    /* KPIs Grid */
-    .kpi-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 1rem;
-    }
-    @media (min-width: 640px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } }
-    @media (min-width: 1024px) { .kpi-grid { grid-template-columns: repeat(4, 1fr); } }
-
-    .kpi-card {
-      background: var(--bg-850);
-      border: 1px solid var(--border-strong);
-      border-radius: 0.95rem;
-      padding: 1.1rem;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 0.6rem;
-    }
-
-    .kpi-title {
-      font-size: 0.75rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: var(--text-muted);
-    }
-
-    .kpi-value {
-      font-size: 1.65rem;
-      font-weight: 800;
-      color: var(--text-main);
-      line-height: 1.2;
-    }
-
-    .kpi-sub {
-      font-size: 0.78rem;
-      color: var(--text-muted);
-    }
-
-    .progress-track {
-      width: 100%;
-      height: 8px;
-      background: var(--bg-950);
-      border-radius: 999px;
-      overflow: hidden;
-      border: 1px solid var(--border);
-    }
-
-    .progress-fill {
-      height: 100%;
-      background: linear-gradient(90deg, #0284c7, #38bdf8);
-      border-radius: 999px;
-      transition: width 0.3s ease;
-    }
-
-    /* Dashboard Grid (Calendario + Gráficos) */
-    .dashboard-main-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 1.25rem;
-    }
-    @media (min-width: 1100px) {
-      .dashboard-main-grid {
-        grid-template-columns: 1.35fr 1fr;
-      }
-    }
-
-    /* Calendario Mensual */
-    .calendar-legend {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.5rem;
-      margin-bottom: 0.85rem;
-      font-size: 0.73rem;
-    }
-
-    .legend-item {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.35rem;
-      padding: 0.2rem 0.55rem;
-      border-radius: 0.5rem;
-      background: var(--bg-850);
-      border: 1px solid var(--border);
-      color: var(--text-muted);
-    }
-
-    .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
-
-    .calendar-weekdays {
-      display: grid;
-      grid-template-columns: repeat(7, 1fr);
-      gap: 0.35rem;
-      margin-bottom: 0.35rem;
-      text-align: center;
-      font-size: 0.72rem;
-      font-weight: 700;
-      color: var(--text-dim);
-      text-transform: uppercase;
-    }
-
-    .calendar-grid {
-      display: grid;
-      grid-template-columns: repeat(7, 1fr);
-      gap: 0.35rem;
-    }
-
-    .cal-cell {
-      min-height: 74px;
-      background: var(--bg-850);
-      border: 1px solid var(--border);
-      border-radius: 0.7rem;
-      padding: 0.4rem;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      cursor: pointer;
-      transition: all 0.15s ease;
-      position: relative;
-    }
-
-    @media (min-width: 640px) {
-      .cal-cell { min-height: 86px; padding: 0.5rem; }
-    }
-
-    .cal-cell:hover {
-      border-color: var(--accent);
-      transform: translateY(-1px);
-    }
-
-    .cal-cell.empty {
-      background: rgba(15, 23, 42, 0.35);
-      border-color: transparent;
-      cursor: default;
-    }
-    .cal-cell.empty:hover { transform: none; border-color: transparent; }
-
-    .cal-cell.today {
-      box-shadow: inset 0 0 0 1.5px var(--accent);
-    }
-
-    .cal-day-num {
-      font-size: 0.78rem;
-      font-weight: 700;
-      color: var(--text-muted);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    .cal-cell.today .cal-day-num { color: var(--accent); }
-
-    .cal-badge {
-      font-size: 0.66rem;
-      font-weight: 700;
-      padding: 0.2rem 0.35rem;
-      border-radius: 0.45rem;
-      line-height: 1.2;
-      word-break: break-word;
-      border: 1px solid transparent;
-    }
-
-    .cal-d1 { background: rgba(56, 189, 248, 0.16); color: #7dd3fc; border-color: rgba(56, 189, 248, 0.35); }
-    .cal-d2 { background: rgba(16, 185, 129, 0.16); color: #6ee7b7; border-color: rgba(16, 185, 129, 0.35); }
-    .cal-d3 { background: rgba(168, 85, 247, 0.18); color: #d8b4fe; border-color: rgba(168, 85, 247, 0.35); }
-    .cal-d4 { background: rgba(245, 158, 11, 0.18); color: #fcd34d; border-color: rgba(245, 158, 11, 0.35); }
-    .cal-rest { background: rgba(100, 116, 139, 0.16); color: #cbd5e1; border-color: rgba(100, 116, 139, 0.3); }
-
-    .cal-status-check {
-      font-size: 0.65rem;
-      font-weight: 800;
-      color: #34d399;
-    }
-
-    /* Gráficos SVG / Canvas */
-    .charts-stack {
-      display: flex;
-      flex-direction: column;
-      gap: 1.25rem;
-    }
-
-    .chart-box {
-      background: var(--bg-850);
-      border: 1px solid var(--border-strong);
-      border-radius: 0.95rem;
-      padding: 1rem;
-    }
-
-    .chart-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 0.75rem;
-      gap: 0.5rem;
-    }
-
-    .chart-title {
-      font-size: 0.9rem;
-      font-weight: 700;
-      color: var(--text-main);
-    }
-
-    .canvas-wrap {
-      width: 100%;
-      height: 210px;
-      position: relative;
-    }
-
-    canvas {
-      display: block;
-      width: 100%;
-      height: 100%;
-    }
-
-    /* Top 5 PRs / Volumen */
-    .top-list {
-      display: flex;
-      flex-direction: column;
-      gap: 0.55rem;
-    }
-
-    .top-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 0.75rem;
-      background: var(--bg-900);
-      border: 1px solid var(--border);
-      padding: 0.55rem 0.8rem;
-      border-radius: 0.65rem;
-      font-size: 0.8rem;
-    }
-
-    /* Planificador Semanal */
-    .week-toolbar {
-      display: flex;
-      flex-direction: column;
-      gap: 0.85rem;
-      margin-bottom: 1.25rem;
-    }
-    @media (min-width: 820px) {
-      .week-toolbar {
-        flex-direction: row;
-        align-items: center;
-        justify-content: space-between;
-      }
-    }
-
-    .week-pills {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.45rem;
-    }
-
-    .week-pill {
-      padding: 0.5rem 0.9rem;
-      border-radius: 0.7rem;
-      font-size: 0.82rem;
-      font-weight: 700;
-      background: var(--bg-850);
-      color: var(--text-muted);
-      border: 1px solid var(--border-strong);
-      cursor: pointer;
-      transition: all 0.15s ease;
-    }
-    .week-pill:hover { color: var(--text-main); }
-    .week-pill.active {
-      background: var(--accent);
-      color: #06101d;
-      border-color: var(--accent);
-    }
-
-    .day-tabs-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 0.65rem;
-      margin-bottom: 1.25rem;
-    }
-    @media (min-width: 640px) { .day-tabs-grid { grid-template-columns: repeat(2, 1fr); } }
-    @media (min-width: 1024px) { .day-tabs-grid { grid-template-columns: repeat(4, 1fr); } }
-
-    .day-tab-card {
-      text-align: left;
-      background: var(--bg-850);
-      border: 1px solid var(--border-strong);
-      border-radius: 0.85rem;
-      padding: 0.9rem;
-      cursor: pointer;
-      transition: all 0.15s ease;
-      color: var(--text-main);
-    }
-    .day-tab-card:hover { border-color: #475569; }
-    .day-tab-card.active {
-      background: rgba(56, 189, 248, 0.12);
-      border-color: var(--accent);
-    }
-
-    .slot-card {
-      background: var(--bg-950);
-      border: 1px solid var(--border-strong);
-      border-radius: 0.85rem;
-      padding: 0.9rem;
-      margin-bottom: 0.65rem;
-      transition: border-color 0.15s ease;
-    }
-    .slot-card.done {
-      background: rgba(16, 185, 129, 0.08);
-      border-color: rgba(16, 185, 129, 0.35);
-    }
-
-    .slot-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 0.75rem;
-      align-items: end;
-    }
-    @media (min-width: 960px) {
-      .slot-grid {
-        grid-template-columns: 65px 1.8fr 0.65fr 0.75fr 0.85fr;
-      }
-    }
-
-    .mini-inputs-row {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 0.6rem;
-    }
-    @media (min-width: 960px) {
-      .mini-inputs-row { display: contents; }
-    }
-
-    label.field-label {
-      display: block;
-      font-size: 0.72rem;
-      font-weight: 700;
-      color: var(--text-muted);
-      margin-bottom: 0.3rem;
-      text-transform: uppercase;
-      letter-spacing: 0.03em;
-    }
-
-    input[type="text"],
-    input[type="number"],
-    input[type="date"],
-    select {
-      width: 100%;
-      background: var(--bg-850);
-      border: 1px solid var(--border-strong);
-      color: var(--text-main);
-      border-radius: 0.65rem;
-      padding: 0.55rem 0.75rem;
-      font-size: 0.85rem;
-      outline: none;
-      transition: border-color 0.15s ease;
-    }
-
-    input:focus, select:focus {
-      border-color: var(--accent);
-    }
-
-    /* Biblioteca */
-    .add-ex-form {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 0.75rem;
-      margin-bottom: 1.25rem;
-    }
-    @media (min-width: 768px) {
-      .add-ex-form {
-        grid-template-columns: 220px 1fr 180px;
-        align-items: end;
-      }
-    }
-
-    .catalog-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 0.85rem;
-    }
-    @media (min-width: 768px) { .catalog-grid { grid-template-columns: repeat(2, 1fr); } }
-    @media (min-width: 1100px) { .catalog-grid { grid-template-columns: repeat(3, 1fr); } }
-
-    .catalog-card {
-      background: var(--bg-850);
-      border: 1px solid var(--border-strong);
-      border-radius: 0.85rem;
-      padding: 0.9rem;
-    }
-
-    .catalog-item {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 0.5rem;
-      background: var(--bg-950);
-      border: 1px solid var(--border);
-      padding: 0.45rem 0.65rem;
-      border-radius: 0.55rem;
-      font-size: 0.8rem;
-      margin-top: 0.4rem;
-    }
-
-    /* Composición Corporal & Nutrición */
-    .body-section-banner {
-      background: linear-gradient(135deg, rgba(19, 28, 49, 0.95), rgba(15, 23, 42, 0.95));
-      border: 1px solid var(--border-strong);
-      border-radius: 1rem;
-      padding: 1.15rem 1.25rem;
-      display: flex;
-      flex-direction: column;
-      gap: 1rem;
-    }
-
-    .body-banner-header {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 0.75rem;
-    }
-
-    .body-kpi-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 0.85rem;
-    }
-    @media (min-width: 640px) { .body-kpi-grid { grid-template-columns: repeat(2, 1fr); } }
-    @media (min-width: 1024px) { .body-kpi-grid { grid-template-columns: repeat(4, 1fr); } }
-
-    .body-kpi-card {
-      background: var(--bg-950);
-      border: 1px solid var(--border-strong);
-      border-radius: 0.85rem;
-      padding: 0.95rem 1rem;
-      display: flex;
-      flex-direction: column;
-      gap: 0.35rem;
-    }
-
-    .delta-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.25rem;
-      font-size: 0.72rem;
-      font-weight: 700;
-      padding: 0.15rem 0.5rem;
-      border-radius: 999px;
-      background: rgba(148, 163, 184, 0.12);
-      color: var(--text-muted);
-    }
-    .delta-pill.up { background: rgba(16, 185, 129, 0.16); color: #6ee7b7; }
-    .delta-pill.down-good { background: rgba(16, 185, 129, 0.16); color: #6ee7b7; }
-    .delta-pill.warn { background: rgba(245, 158, 11, 0.16); color: #fcd34d; }
-
-    .body-editor-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 1.25rem;
-    }
-    @media (min-width: 980px) {
-      .body-editor-grid {
-        grid-template-columns: 1fr 1.15fr;
-      }
-    }
-
-    .form-grid-2 {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 0.85rem;
-    }
-    @media (min-width: 520px) {
-      .form-grid-2 { grid-template-columns: repeat(2, 1fr); }
-    }
-
-    .macros-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 0.65rem;
-      margin-top: 0.75rem;
-    }
-
-    .macro-box {
-      background: var(--bg-950);
-      border: 1px solid var(--border);
-      border-radius: 0.75rem;
-      padding: 0.75rem;
-      text-align: center;
-    }
-
-    /* Modales */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      z-index: 60;
-      background: rgba(2, 6, 23, 0.82);
-      backdrop-filter: blur(4px);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 1rem;
-    }
-    .modal-backdrop.hidden { display: none; }
-
-    .modal-box {
-      background: var(--bg-900);
-      border: 1px solid var(--border-strong);
-      border-radius: 1rem;
-      max-width: 460px;
-      width: 100%;
-      padding: 1.4rem;
-      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.65);
-      display: flex;
-      flex-direction: column;
-      gap: 1rem;
-    }
-
-    .hidden-view { display: none !important; }
-  </style>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Planificador Mensual & Dashboard Fitness - Chico 4 Días</title>
+<style>
+  :root {
+    --bg: #0f1117;
+    --card: #181b24;
+    --card-2: #212533;
+    --border: #2e3446;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --accent: #0ea5e9;
+    --accent-2: #10b981;
+    --accent-soft: rgba(14, 165, 233, 0.16);
+    --green: #10b981;
+    --amber: #f59e0b;
+    --red: #ef4444;
+    --blue: #38bdf8;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.45;
+  }
+  header {
+    background: linear-gradient(135deg, #0f1b29, #131824);
+    border-bottom: 1px solid var(--border);
+    padding: 16px 24px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 30;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .brand h1 {
+    margin: 0;
+    font-size: 1.15rem;
+    font-weight: 700;
+    background: linear-gradient(90deg, #38bdf8, #34d399);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .badge-save {
+    font-size: 0.72rem;
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: rgba(16, 185, 129, 0.14);
+    color: #34d399;
+    border: 1px solid rgba(16, 185, 129, 0.3);
+  }
+  .header-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+  button, select, input {
+    font-family: inherit;
+    font-size: 0.86rem;
+  }
+  .btn {
+    background: var(--card-2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    padding: 7px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .btn:hover { border-color: var(--accent); background: #262b3d; }
+  .btn-primary {
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    border: none;
+    color: #fff;
+    font-weight: 600;
+  }
+  .btn-primary:hover { opacity: 0.92; }
+  .btn-sm {
+    padding: 4px 8px;
+    font-size: 0.76rem;
+    border-radius: 6px;
+  }
+  .btn-danger {
+    color: #fca5a5;
+    border-color: rgba(239, 68, 68, 0.35);
+  }
+  .btn-danger:hover { background: rgba(239, 68, 68, 0.15); }
+  .nav-tabs {
+    display: flex;
+    gap: 6px;
+    padding: 12px 24px 0;
+    border-bottom: 1px solid var(--border);
+    background: #13161f;
+    overflow-x: auto;
+  }
+  .tab-btn {
+    background: transparent;
+    border: none;
+    border-bottom: 2px solid transparent;
+    color: var(--muted);
+    padding: 10px 16px;
+    cursor: pointer;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .tab-btn.active {
+    color: #38bdf8;
+    border-bottom-color: var(--accent);
+  }
+  .container {
+    max-width: 1320px;
+    margin: 0 auto;
+    padding: 20px 24px 48px;
+  }
+  .month-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 16px;
+    margin-bottom: 20px;
+  }
+  .month-nav {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .month-title {
+    font-size: 1.05rem;
+    font-weight: 700;
+    min-width: 165px;
+    text-align: center;
+    text-transform: capitalize;
+  }
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 14px;
+    margin-bottom: 20px;
+  }
+  .kpi-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 16px;
+  }
+  .kpi-label {
+    font-size: 0.78rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .kpi-value {
+    font-size: 1.45rem;
+    font-weight: 700;
+    margin: 4px 0;
+  }
+  .kpi-sub {
+    font-size: 0.78rem;
+    color: var(--muted);
+  }
+  .delta-pos { color: #34d399; font-weight: 600; }
+  .delta-neg { color: #f87171; font-weight: 600; }
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1.3fr 1fr;
+    gap: 18px;
+    margin-bottom: 20px;
+  }
+  @media (max-width: 960px) {
+    .grid-2 { grid-template-columns: 1fr; }
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+  }
+  .card h3 {
+    margin: 0 0 12px;
+    font-size: 0.98rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .calendar-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 6px;
+  }
+  .cal-head {
+    text-align: center;
+    font-size: 0.75rem;
+    color: var(--muted);
+    font-weight: 600;
+    padding-bottom: 4px;
+  }
+  .cal-day {
+    min-height: 70px;
+    background: var(--card-2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 6px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    transition: border-color 0.15s;
+  }
+  .cal-day:hover { border-color: var(--accent); }
+  .cal-day.empty { background: transparent; border-color: transparent; cursor: default; }
+  .cal-day.done { border-color: rgba(16, 185, 129, 0.55); background: rgba(16, 185, 129, 0.08); }
+  .cal-num { font-size: 0.78rem; font-weight: 700; color: var(--muted); }
+  .cal-tag {
+    font-size: 0.68rem;
+    padding: 2px 5px;
+    border-radius: 5px;
+    background: var(--accent-soft);
+    color: #7dd3fc;
+    font-weight: 600;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .cal-day.done .cal-tag { background: rgba(16, 185, 129, 0.2); color: #6ee7b7; }
+  .week-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 16px;
+    align-items: center;
+  }
+  .pill {
+    padding: 7px 14px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--muted);
+    cursor: pointer;
+    font-weight: 600;
+  }
+  .pill.active {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+  }
+  .routine-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+    gap: 16px;
+  }
+  .day-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px;
+  }
+  .day-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 12px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+  .day-header h4 { margin: 0; font-size: 1rem; color: #38bdf8; }
+  .slot-row {
+    background: var(--card-2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px;
+    margin-bottom: 8px;
+  }
+  .slot-selectors {
+    display: grid;
+    grid-template-columns: 125px 1fr auto;
+    gap: 6px;
+    align-items: center;
+    margin-bottom: 8px;
+  }
+  @media (max-width: 520px) {
+    .slot-selectors {
+      grid-template-columns: 1fr auto;
+    }
+    .slot-selectors select:nth-child(2) {
+      grid-column: 1 / -1;
+    }
+  }
+  select, input[type="number"], input[type="text"] {
+    background: #131620;
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 5px 8px;
+  }
+  select { width: 100%; }
+  .slot-metrics {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr auto;
+    gap: 6px;
+    align-items: center;
+  }
+  .slot-metrics label {
+    font-size: 0.68rem;
+    color: var(--muted);
+    display: block;
+  }
+  .slot-metrics input { width: 100%; }
+  .check-done {
+    width: 18px;
+    height: 18px;
+    accent-color: var(--green);
+    cursor: pointer;
+    margin-top: 12px;
+  }
+  .slot-remove {
+    background: none;
+    border: none;
+    color: #f87171;
+    font-size: 1rem;
+    line-height: 1;
+    cursor: pointer;
+    padding: 2px 4px;
+  }
+  .lib-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 14px;
+  }
+  .ex-chip {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: var(--card-2);
+    padding: 6px 10px;
+    border-radius: 6px;
+    margin-bottom: 5px;
+    font-size: 0.83rem;
+  }
+  .ex-del {
+    background: none;
+    border: none;
+    color: #f87171;
+    cursor: pointer;
+    font-weight: 700;
+  }
+  .muscle-tag {
+    font-size: 0.68rem;
+    font-weight: 700;
+    padding: 2px 6px;
+    border-radius: 5px;
+    background: rgba(168, 85, 247, 0.18);
+    color: #d8b4fe;
+    white-space: nowrap;
+  }
+  .form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 12px;
+  }
+  .field label {
+    display: block;
+    font-size: 0.76rem;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+  .field input, .field select { width: 100%; padding: 7px 9px; }
+  .macro-boxes {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin-top: 14px;
+  }
+  @media (max-width: 640px) {
+    .macro-boxes { grid-template-columns: repeat(2, 1fr); }
+  }
+  .macro-box {
+    background: var(--card-2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px;
+    text-align: center;
+  }
+  .macro-box strong { display: block; font-size: 1.15rem; margin-top: 2px; }
+  canvas { width: 100%; height: 230px; display: block; }
+  .table-clean {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.83rem;
+  }
+  .table-clean th, .table-clean td {
+    text-align: left;
+    padding: 8px 6px;
+    border-bottom: 1px solid var(--border);
+  }
+  .table-clean th { color: var(--muted); font-weight: 600; }
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.65);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 50;
+    padding: 16px;
+  }
+  .modal {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px;
+    width: 100%;
+    max-width: 400px;
+  }
+  .hidden { display: none !important; }
+</style>
 </head>
 <body>
-  <div class="container">
-    <!-- CABECERA PRINCIPAL -->
-    <header class="card">
-      <div class="header-top">
-        <div>
-          <span class="badge-pill">4 DÍAS / SEMANA • PLANIFICADOR MENSUAL & DASHBOARD</span>
-          <h1>Rutina Gym 4 Días — Control Mensual</h1>
-          <p class="subtitle">
-            Organiza tus 4 semanas del mes con sobrecarga progresiva, registra cada sesión en el calendario mensual y analiza tu volumen, series y récords.
-          </p>
-        </div>
 
-        <div class="btn-group">
-          <button id="btnSeedDemo" type="button" class="btn btn-emerald" title="Rellena datos de ejemplo en el mes actual para probar el Dashboard">
-            Cargar ejemplo mensual
-          </button>
-          <button id="btnExportJson" type="button" class="btn">
-            Exportar JSON
-          </button>
-          <label for="importJsonInput" class="btn" style="cursor:pointer;">
-            Importar JSON
-          </label>
-          <input id="importJsonInput" type="file" accept=".json,application/json" style="display:none;" />
-          <button id="btnResetAll" type="button" class="btn btn-danger">
-            Restablecer
-          </button>
-        </div>
+<header>
+  <div class="brand">
+    <h1>Planificador Mensual & Dashboard • Chico 4 Días</h1>
+    <span class="badge-save" id="saveStatus">Autoguardado activo</span>
+  </div>
+  <div class="header-actions">
+    <button class="btn" onclick="exportJSON()">Exportar JSON</button>
+    <button class="btn" onclick="document.getElementById('importFile').click()">Importar JSON</button>
+    <input type="file" id="importFile" accept=".json" class="hidden" onchange="importJSON(event)" />
+    <button class="btn btn-danger" onclick="resetAll()">Resetear</button>
+  </div>
+</header>
+<div id="jsErrorBanner" style="display:none; background:#7f1d1d; color:#fecaca; padding:10px 16px; font-size:0.85rem; border-bottom:1px solid #ef4444;"></div>
+<script>
+window.addEventListener("error", function(ev) {
+  var b = document.getElementById("jsErrorBanner");
+  if (b) {
+    var loc = ev.lineno ? " (línea " + ev.lineno + ")" : "";
+    b.style.display = "block";
+    b.textContent = "Aviso: " + (ev.message || "Error en script") + loc;
+  }
+});
+</script>
+
+<div class="nav-tabs">
+  <button class="tab-btn active" data-tab="dashboard" onclick="switchTab('dashboard')">Dashboard Mensual</button>
+  <button class="tab-btn" data-tab="rutina" onclick="switchTab('rutina')">Rutina Semanal (S1–S4)</button>
+  <button class="tab-btn" data-tab="ejercicios" onclick="switchTab('ejercicios')">Biblioteca de Ejercicios</button>
+  <button class="tab-btn" data-tab="cuerpo" onclick="switchTab('cuerpo')">Composición & Nutrición</button>
+</div>
+
+<div class="container">
+  <div class="month-bar">
+    <div class="month-nav">
+      <button class="btn" onclick="changeMonth(-1)">◀</button>
+      <div class="month-title" id="currentMonthLabel">Diciembre 2026</div>
+      <button class="btn" onclick="changeMonth(1)">▶</button>
+    </div>
+    <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+      <span style="font-size:0.82rem; color:var(--muted);">Mes activo: <strong id="monthKeyBadge" style="color:var(--text);">2026-12</strong></span>
+      <button class="btn" onclick="switchTab('cuerpo')">Editar medidas del mes</button>
+    </div>
+  </div>
+
+  <!-- TAB: DASHBOARD -->
+  <section id="tab-dashboard">
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">Peso Corporal</div>
+        <div class="kpi-value" id="kpiWeight">-- kg</div>
+        <div class="kpi-sub" id="kpiWeightDelta">Sin registro previo</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">% Grasa Corporal</div>
+        <div class="kpi-value" id="kpiFat">-- %</div>
+        <div class="kpi-sub" id="kpiFatDelta">Sin registro previo</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Masa Muscular</div>
+        <div class="kpi-value" id="kpiMuscle">-- kg</div>
+        <div class="kpi-sub" id="kpiMuscleDelta">Sin registro previo</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Calorías Objetivo</div>
+        <div class="kpi-value" id="kpiCalories">-- kcal</div>
+        <div class="kpi-sub" id="kpiMacrosSub">Configura en Composición</div>
+      </div>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">Sesiones del Mes</div>
+        <div class="kpi-value" id="kpiSessions">0 / 16</div>
+        <div class="kpi-sub" id="kpiAdherence">0% cumplimiento objetivo</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Volumen Total Levantado</div>
+        <div class="kpi-value" id="kpiVolume">0 kg</div>
+        <div class="kpi-sub">Suma series × reps × peso</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Series Completadas</div>
+        <div class="kpi-value" id="kpiSets">0 series</div>
+        <div class="kpi-sub" id="kpiTopMuscle">Grupo top: --</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Días Activos Calendario</div>
+        <div class="kpi-value" id="kpiCalDone">0 días</div>
+        <div class="kpi-sub">Haz clic en un día para registrar</div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <h3>
+          <span>Calendario de Entrenamiento Mensual</span>
+          <span style="font-size:0.76rem; color:var(--muted); font-weight:400;">Clic en un día para asignar sesión</span>
+        </h3>
+        <div class="calendar-grid" id="calendarGrid"></div>
       </div>
 
-      <!-- Barra de pestañas principales + Selector de Mes -->
-      <div class="nav-bar">
-        <nav class="main-tabs" aria-label="Vistas principales">
-          <button type="button" class="main-tab active" data-main-tab="dashboard">
-            📊 Dashboard & Calendario
-          </button>
-          <button type="button" class="main-tab" data-main-tab="planner">
-            🏋️ Planificador Semanal (S1–S4)
-          </button>
-          <button type="button" class="main-tab" data-main-tab="body">
-            ⚖️ Composición & Nutrición
-          </button>
-          <button type="button" class="main-tab" data-main-tab="library">
-            📚 Biblioteca de Ejercicios
-          </button>
-        </nav>
+      <div class="card">
+        <h3>Series por Grupo Muscular (Mes)</h3>
+        <canvas id="muscleChart"></canvas>
+      </div>
+    </div>
 
-        <div class="month-switcher" aria-label="Selector de mes">
-          <button id="btnPrevMonth" type="button" class="btn btn-sm" title="Mes anterior">&lt;</button>
-          <span id="currentMonthLabel" class="month-label">Diciembre 2026</span>
-          <button id="btnNextMonth" type="button" class="btn btn-sm" title="Mes siguiente">&gt;</button>
-        </div>
+    <div class="grid-2">
+      <div class="card">
+        <h3>Evolución Corporal Mensual (Peso, Músculo y % Grasa)</h3>
+        <canvas id="bodyChart"></canvas>
       </div>
 
-      <!-- Notificaciones -->
-      <div id="statusBanner" class="banner hidden" role="status">
-        <span id="statusBannerText"></span>
-        <button id="statusBannerClose" type="button" class="btn btn-sm">Cerrar</button>
+      <div class="card">
+        <h3>Top Ejercicios por Carga Máxima del Mes</h3>
+        <table class="table-clean">
+          <thead>
+            <tr>
+              <th>Ejercicio</th>
+              <th>Grupo</th>
+              <th>Máx (kg)</th>
+              <th>Volumen</th>
+            </tr>
+          </thead>
+          <tbody id="topExercisesBody"></tbody>
+        </table>
       </div>
-    </header>
+    </div>
 
-    <!-- ===================================================================== -->
-    <!-- VISTA 1: DASHBOARD & CALENDARIO MENSUAL                               -->
-    <!-- ===================================================================== -->
-    <main id="view-dashboard" class="space-y" style="display:flex; flex-direction:column; gap:1.25rem;">
-      <!-- KPIs de Entrenamiento -->
-      <section id="kpiGrid" class="kpi-grid" aria-label="Indicadores clave de entrenamiento del mes"></section>
+    <div class="card" style="margin-bottom:20px;">
+      <h3>Progresión Semana a Semana en el Mes (S1 → S2 → S3 → S4)</h3>
+      <table class="table-clean">
+        <thead>
+          <tr>
+            <th>Semana</th>
+            <th>Series Completadas</th>
+            <th>Volumen Total</th>
+            <th>Variación vs Semana Anterior</th>
+          </tr>
+        </thead>
+        <tbody id="weeklyProgressionBody"></tbody>
+      </table>
+    </div>
+  </section>
 
-      <!-- Bloque KPI de Composición Corporal & Nutrición en el Dashboard -->
-      <section class="body-section-banner" aria-label="Composición corporal y nutrición del mes">
-        <div class="body-banner-header">
-          <div>
-            <span style="font-size:0.72rem; font-weight:800; letter-spacing:0.05em; text-transform:uppercase; color:var(--emerald);">
-              BIOMETRÍA & CALORÍAS DEL MES
-            </span>
-            <h2 style="font-size:1.05rem; font-weight:800; margin-top:0.15rem;">
-              Composición Corporal y Objetivo Calórico
-            </h2>
-          </div>
-          <button id="btnDashEditBody" type="button" class="btn btn-emerald btn-sm">
-            ⚖️ Registrar / Editar medidas del mes
-          </button>
-        </div>
-        <div id="dashboardBodyKpiGrid" class="body-kpi-grid"></div>
-      </section>
+  <!-- TAB: RUTINA -->
+  <section id="tab-rutina" class="hidden">
+    <div class="week-pills">
+      <button class="pill active" data-week="1" onclick="selectWeek(1)">Semana 1</button>
+      <button class="pill" data-week="2" onclick="selectWeek(2)">Semana 2</button>
+      <button class="pill" data-week="3" onclick="selectWeek(3)">Semana 3</button>
+      <button class="pill" data-week="4" onclick="selectWeek(4)">Semana 4</button>
+      <button class="btn" style="margin-left:auto;" onclick="copyPreviousWeek()">Copiar semana anterior</button>
+    </div>
+    <div class="routine-grid" id="routineContainer"></div>
+  </section>
 
-      <!-- Calendario Mensual + Gráficos -->
-      <section class="dashboard-main-grid">
-        <!-- Calendario Interactivo -->
-        <div class="card">
-          <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:0.5rem; margin-bottom:0.75rem;">
-            <div>
-              <h2 style="font-size:1.1rem; font-weight:800;">Calendario Mensual Interactivo</h2>
-              <p style="font-size:0.78rem; color:var(--text-muted);">
-                Haz clic en cualquier día para asignar rutina, marcar como completado o abrir esa sesión.
-              </p>
-            </div>
-          </div>
-
-          <div class="calendar-legend">
-            <span class="legend-item"><span class="dot" style="background:#38bdf8;"></span>D1 Empujes</span>
-            <span class="legend-item"><span class="dot" style="background:#10b981;"></span>D2 Tracción</span>
-            <span class="legend-item"><span class="dot" style="background:#a855f7;"></span>D3 Pierna</span>
-            <span class="legend-item"><span class="dot" style="background:#f59e0b;"></span>D4 Torso/Brazo</span>
-            <span class="legend-item"><span class="dot" style="background:#64748b;"></span>Descanso</span>
-          </div>
-
-          <div class="calendar-weekdays">
-            <div>Lun</div><div>Mar</div><div>Mié</div><div>Jue</div><div>Vie</div><div>Sáb</div><div>Dom</div>
-          </div>
-          <div id="calendarGrid" class="calendar-grid"></div>
-        </div>
-
-        <!-- Columna de Gráficos y Top 5 -->
-        <div class="charts-stack">
-          <!-- Gráfico 1: Series por grupo muscular -->
-          <div class="chart-box">
-            <div class="chart-header">
-              <h3 class="chart-title">Series completadas por Grupo Muscular</h3>
-              <span id="chartMusclesTotalBadge" style="font-size:0.75rem; color:var(--accent); font-weight:700;">0 series</span>
-            </div>
-            <div class="canvas-wrap">
-              <canvas id="muscleChartCanvas"></canvas>
-            </div>
-          </div>
-
-          <!-- Gráfico 2: Progreso semanal del mes -->
-          <div class="chart-box">
-            <div class="chart-header">
-              <h3 class="chart-title">Volumen (kg) y Sesiones por Semana</h3>
-              <span style="font-size:0.75rem; color:var(--text-muted);">S1 a S4</span>
-            </div>
-            <div class="canvas-wrap">
-              <canvas id="weeklyChartCanvas"></canvas>
-            </div>
-          </div>
-
-          <!-- Gráfico 3: Evolución Corporal Mensual -->
-          <div class="chart-box">
-            <div class="chart-header">
-              <h3 class="chart-title">Evolución Corporal (Peso, Músculo y % Grasa)</h3>
-              <span id="bodyEvolutionRangeBadge" style="font-size:0.75rem; color:var(--emerald); font-weight:700;">Histórico</span>
-            </div>
-            <div class="canvas-wrap" style="height:225px;">
-              <canvas id="bodyEvolutionChartCanvas"></canvas>
-            </div>
-          </div>
-
-          <!-- Top 5 Ejercicios del mes -->
-          <div class="chart-box">
-            <div class="chart-header">
-              <h3 class="chart-title">Top 5 Ejercicios (Peso Máx / Volumen del Mes)</h3>
-            </div>
-            <div id="topExercisesList" class="top-list"></div>
-          </div>
-        </div>
-      </section>
-    </main>
-
-    <!-- ===================================================================== -->
-    <!-- VISTA 2: PLANIFICADOR MENSUAL POR SEMANAS (SEMANA 1 A SEMANA 4)       -->
-    <!-- ===================================================================== -->
-    <section id="view-planner" class="card hidden-view">
-      <div class="week-toolbar">
-        <div>
-          <h2 style="font-size:1.2rem; font-weight:800;">Planificador por Semanas del Mes</h2>
-          <p style="font-size:0.8rem; color:var(--text-muted);">
-            Configura cada semana del mes por separado para progresar en cargas y sincroniza con el calendario.
-          </p>
-        </div>
-
-        <div style="display:flex; flex-wrap:wrap; gap:0.5rem; align-items:center;">
-          <div id="weekSelectorPills" class="week-pills"></div>
-          <button id="btnCopyPrevWeek" type="button" class="btn btn-sm" title="Copia ejercicios, series, reps y pesos de la semana anterior">
-            📋 Copiar semana anterior
-          </button>
-        </div>
+  <!-- TAB: EJERCICIOS -->
+  <section id="tab-ejercicios" class="hidden">
+    <div class="card" style="margin-bottom:18px;">
+      <h3>Añadir Nuevo Ejercicio a la Biblioteca</h3>
+      <div style="display:flex; flex-wrap:wrap; gap:10px;">
+        <select id="newExMuscle" style="max-width:220px;"></select>
+        <input type="text" id="newExName" placeholder="Nombre del ejercicio..." style="flex:1; min-width:220px;" />
+        <button class="btn btn-primary" onclick="addExercise()">+ Añadir Ejercicio</button>
       </div>
+    </div>
+    <div class="lib-grid" id="libraryContainer"></div>
+  </section>
 
-      <!-- Selector de los 4 días de la semana activa -->
-      <div id="plannerDayTabs" class="day-tabs-grid"></div>
-
-      <!-- Contenido detallado del día activo -->
-      <div id="plannerActiveDayContainer"></div>
-    </section>
-
-    <!-- ===================================================================== -->
-    <!-- VISTA 2B: COMPOSICIÓN CORPORAL, ANTROPOMETRÍA & NUTRICIÓN MENSUAL     -->
-    <!-- ===================================================================== -->
-    <section id="view-body" class="card hidden-view">
-      <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:0.75rem; margin-bottom:1.25rem; padding-bottom:1rem; border-bottom:1px solid var(--border);">
-        <div>
-          <h2 style="font-size:1.2rem; font-weight:800;">Composición Corporal & Plan Calórico Mensual</h2>
-          <p style="font-size:0.8rem; color:var(--text-muted);">
-            Configura tus datos base y registra cada mes tu peso, % de grasa, kilos de músculo y calorías objetivo.
-          </p>
-        </div>
-        <span id="bodyActiveMonthBadge" class="badge-pill">Mes activo</span>
-      </div>
-
-      <div class="body-editor-grid">
-        <!-- Columna Izquierda: Perfil Base Persistente -->
-        <div class="chart-box" style="display:flex; flex-direction:column; gap:1rem;">
-          <div>
-            <h3 style="font-size:1rem; font-weight:800;">1. Perfil Antropométrico Base</h3>
-            <p style="font-size:0.77rem; color:var(--text-muted);">
-              Se guarda de forma permanente para calcular tu gasto energético diario (TDEE).
-            </p>
+  <!-- TAB: COMPOSICION Y NUTRICION -->
+  <section id="tab-cuerpo" class="hidden">
+    <div class="grid-2">
+      <div class="card">
+        <h3>Perfil Base & Cálculo Calórico</h3>
+        <div class="form-grid">
+          <div class="field">
+            <label>Altura (cm)</label>
+            <input type="number" id="profHeight" min="120" max="220" onchange="saveProfile()" />
           </div>
-
-          <div class="form-grid-2">
-            <div>
-              <label for="profileHeight" class="field-label">Altura (cm)</label>
-              <input id="profileHeight" type="number" min="120" max="240" step="1" placeholder="178" />
-            </div>
-            <div>
-              <label for="profileAge" class="field-label">Edad (años)</label>
-              <input id="profileAge" type="number" min="14" max="100" step="1" placeholder="28" />
-            </div>
-            <div>
-              <label for="profileSex" class="field-label">Sexo biológico</label>
-              <select id="profileSex">
-                <option value="male">Hombre</option>
-                <option value="female">Mujer</option>
-              </select>
-            </div>
-            <div>
-              <label for="profileActivity" class="field-label">Nivel de actividad</label>
-              <select id="profileActivity">
-                <option value="1.2">Sedentario (poco ejercicio)</option>
-                <option value="1.375">Ligero (1–3 días/sem)</option>
-                <option value="1.55">Moderado (4 días/sem gym)</option>
-                <option value="1.725">Intenso (5–6 días/sem)</option>
-              </select>
-            </div>
+          <div class="field">
+            <label>Edad (años)</label>
+            <input type="number" id="profAge" min="14" max="90" onchange="saveProfile()" />
           </div>
-
-          <div>
-            <label for="profileGoal" class="field-label">Objetivo Nutricional</label>
-            <select id="profileGoal">
-              <option value="cut">Déficit / Definición (-400 kcal)</option>
-              <option value="recomp">Mantenimiento / Recomposición (0 kcal)</option>
-              <option value="bulk">Superávit / Volumen limpio (+300 kcal)</option>
+          <div class="field">
+            <label>Sexo</label>
+            <select id="profSex" onchange="saveProfile()">
+              <option value="female">Mujer</option>
+              <option value="male">Hombre</option>
             </select>
           </div>
-
-          <div style="background:var(--bg-950); border:1px solid var(--border); border-radius:0.75rem; padding:0.85rem; font-size:0.78rem; color:var(--text-muted);">
-            <strong style="color:var(--text-main);">Fórmula utilizada:</strong> Si introduces tu <strong>% de grasa</strong> en el mes, usamos <em>Katch-McArdle</em> (basada en masa magra); si no, usamos <em>Mifflin-St Jeor</em> con tu altura, peso, edad y sexo.
+          <div class="field">
+            <label>Factor de Actividad</label>
+            <select id="profActivity" onchange="saveProfile()">
+              <option value="1.375">Ligera (1-3 días/sem)</option>
+              <option value="1.55">Moderada (4 días gym + pasos)</option>
+              <option value="1.725">Alta (muy activa)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Objetivo</label>
+            <select id="profGoal" onchange="saveProfile()">
+              <option value="cut">Definición (-15% kcal)</option>
+              <option value="recomp">Recomposición (mantenimiento)</option>
+              <option value="bulk">Volumen limpio (+10% kcal)</option>
+            </select>
           </div>
         </div>
 
-        <!-- Columna Derecha: Registro Biométrico y Calórico del Mes Seleccionado -->
-        <div class="chart-box" style="display:flex; flex-direction:column; gap:1rem;">
-          <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:0.5rem;">
+        <div style="margin-top:16px; padding:12px; background:var(--card-2); border-radius:8px; border:1px solid var(--border);">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
             <div>
-              <h3 id="bodyMonthFormTitle" style="font-size:1rem; font-weight:800;">2. Registro Mensual</h3>
-              <p style="font-size:0.77rem; color:var(--text-muted);">
-                Introduce tus medidas del mes. Los kilos de músculo se sugieren automáticamente si pones peso y % grasa, pero puedes editarlos libremente.
-              </p>
+              <div style="font-size:0.78rem; color:var(--muted);">Calorías recomendadas estimadas</div>
+              <div style="font-size:1.25rem; font-weight:700; color:#f472b6;" id="calcKcalDisplay">-- kcal/día</div>
             </div>
-            <button id="btnCopyPrevMonthBody" type="button" class="btn btn-sm">
-              📋 Copiar mes anterior
-            </button>
+            <button class="btn btn-primary" onclick="applyRecommendedCalories()">Aplicar al mes activo</button>
           </div>
+        </div>
 
-          <div class="form-grid-2">
-            <div>
-              <label for="monthWeightInput" class="field-label">Peso Corporal (kg)</label>
-              <input id="monthWeightInput" type="number" min="30" max="250" step="0.1" placeholder="78.5" />
-            </div>
-            <div>
-              <label for="monthBodyFatInput" class="field-label">% Grasa Corporal</label>
-              <input id="monthBodyFatInput" type="number" min="3" max="60" step="0.1" placeholder="14.5" />
-            </div>
-            <div>
-              <label for="monthMuscleKgInput" class="field-label">Kilos de Músculo (kg)</label>
-              <input id="monthMuscleKgInput" type="number" min="15" max="150" step="0.1" placeholder="63.5" />
-            </div>
-            <div>
-              <label for="monthCustomCaloriesInput" class="field-label">Calorías Objetivo (kcal/día)</label>
-              <input id="monthCustomCaloriesInput" type="number" min="1000" max="7000" step="10" placeholder="Auto" />
-            </div>
+        <div class="macro-boxes">
+          <div class="macro-box">
+            <span style="font-size:0.74rem; color:var(--muted);">Calorías Día</span>
+            <strong id="macroKcal">--</strong>
           </div>
-
-          <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:0.5rem; background:var(--bg-950); border:1px solid var(--border); padding:0.75rem 0.9rem; border-radius:0.75rem;">
-            <div>
-              <div style="font-size:0.74rem; color:var(--text-muted);">Cálculo automático recomendado:</div>
-              <div id="recommendedCaloriesDisplay" style="font-size:1.1rem; font-weight:800; color:var(--emerald);">-- kcal / día</div>
-            </div>
-            <button id="btnApplyRecommendedKcal" type="button" class="btn btn-emerald btn-sm">
-              Aplicar kcal recomendadas
-            </button>
+          <div class="macro-box">
+            <span style="font-size:0.74rem; color:#6ee7b7;">Proteína (2g/kg)</span>
+            <strong id="macroProt">-- g</strong>
           </div>
-
-          <div>
-            <div style="font-size:0.75rem; font-weight:700; text-transform:uppercase; color:var(--text-muted);">
-              Reparto Diario de Macros Sugerido
-            </div>
-            <div id="macrosBreakdownGrid" class="macros-grid"></div>
+          <div class="macro-box">
+            <span style="font-size:0.74rem; color:#fde047;">Grasas (0.9g/kg)</span>
+            <strong id="macroFat">-- g</strong>
           </div>
-
-          <div>
-            <label for="monthBodyNotesInput" class="field-label">Notas físicas / sensaciones del mes</label>
-            <input id="monthBodyNotesInput" type="text" maxlength="140" placeholder="Ej. Mejor definición abdominal, buena energía en empujes..." />
+          <div class="macro-box">
+            <span style="font-size:0.74rem; color:#7dd3fc;">Carbohidratos</span>
+            <strong id="macroCarb">-- g</strong>
           </div>
         </div>
       </div>
-    </section>
 
-    <!-- ===================================================================== -->
-    <!-- VISTA 3: BIBLIOTECA DINÁMICA DE EJERCICIOS                            -->
-    <!-- ===================================================================== -->
-    <section id="view-library" class="card hidden-view">
-      <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:0.5rem; margin-bottom:1rem;">
-        <div>
-          <h2 style="font-size:1.2rem; font-weight:800;">Biblioteca Dinámica de Ejercicios</h2>
-          <p style="font-size:0.8rem; color:var(--text-muted);">
-            Añade nuevos ejercicios por grupo muscular y alimenta al instante todos los desplegables de las 4 semanas.
-          </p>
+      <div class="card">
+        <h3>
+          <span>Registro Corporal del Mes (<span id="bodyMonthLabel"></span>)</span>
+          <button class="btn" onclick="copyPrevMonthBody()">Copiar mes anterior</button>
+        </h3>
+        <div class="form-grid">
+          <div class="field">
+            <label>Peso Corporal (kg)</label>
+            <input type="number" step="0.1" id="mWeight" placeholder="Ej: 76.5" oninput="onBodyInput(true)" />
+          </div>
+          <div class="field">
+            <label>% Grasa Corporal</label>
+            <input type="number" step="0.1" id="mFat" placeholder="Ej: 15.0" oninput="onBodyInput(true)" />
+          </div>
+          <div class="field">
+            <label>Kilos de Músculo (kg)</label>
+            <input type="number" step="0.1" id="mMuscle" placeholder="Ej: 36.2" oninput="onBodyInput(false)" />
+          </div>
+          <div class="field">
+            <label>Calorías Objetivo (kcal)</label>
+            <input type="number" step="10" id="mCalories" placeholder="Ej: 2650" oninput="onBodyInput(false)" />
+          </div>
         </div>
-        <span id="totalExercisesBadge" class="badge-pill">0 ejercicios</span>
-      </div>
-
-      <form id="addExerciseForm" class="add-ex-form">
-        <div>
-          <label for="newExerciseGroup" class="field-label">Grupo Muscular</label>
-          <select id="newExerciseGroup"></select>
-        </div>
-        <div>
-          <label for="newExerciseName" class="field-label">Nombre del Ejercicio</label>
-          <input id="newExerciseName" type="text" maxlength="80" placeholder="Ej. Press inclinado en multipower..." />
-        </div>
-        <div>
-          <button type="submit" class="btn btn-primary" style="width:100%;">+ Añadir ejercicio</button>
-        </div>
-      </form>
-
-      <div id="groupFilterTabs" style="display:flex; flex-wrap:wrap; gap:0.4rem; margin-bottom:1rem;"></div>
-      <div id="exerciseCatalogList" class="catalog-grid"></div>
-    </section>
-  </div>
-
-  <!-- ======================================================================= -->
-  <!-- MODAL INTERACTIVO DE DÍA DEL CALENDARIO                                 -->
-  <!-- ======================================================================= -->
-  <div id="calendarDayModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
-    <div class="modal-box">
-      <div style="display:flex; align-items:center; justify-content:space-between;">
-        <h3 id="calModalTitle" style="font-size:1.05rem; font-weight:800;">Fecha seleccionada</h3>
-        <button id="calModalCloseX" type="button" class="btn btn-sm">✕</button>
-      </div>
-
-      <div>
-        <label for="calModalRoutineType" class="field-label">Sesión asignada</label>
-        <select id="calModalRoutineType">
-          <option value="">-- Sin asignar --</option>
-          <option value="dia-1">Día 1 — Empujes (Pecho / Hombro / Tríceps)</option>
-          <option value="dia-2">Día 2 — Tracción (Espalda / Bíceps / Femoral)</option>
-          <option value="dia-3">Día 3 — Pierna (Cuádriceps / Glúteo / Gemelo / Core)</option>
-          <option value="dia-4">Día 4 — Torso & Brazos (Frecuencia 2)</option>
-          <option value="rest">Descanso / Recuperación activa</option>
-        </select>
-      </div>
-
-      <div id="calModalWeekWrap">
-        <label for="calModalWeekNum" class="field-label">Semana del mes vinculada (para volumen y PRs)</label>
-        <select id="calModalWeekNum">
-          <option value="1">Semana 1</option>
-          <option value="2">Semana 2</option>
-          <option value="3">Semana 3</option>
-          <option value="4">Semana 4</option>
-        </select>
-      </div>
-
-      <label style="display:flex; align-items:center; gap:0.6rem; cursor:pointer; background:var(--bg-850); padding:0.7rem; border-radius:0.7rem; border:1px solid var(--border-strong);">
-        <input id="calModalCompleted" type="checkbox" style="width:18px; height:18px; accent-color:#10b981;" />
-        <span style="font-size:0.85rem; font-weight:700;">Marcar entrenamiento como COMPLETADO</span>
-      </label>
-
-      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; gap:0.5rem; margin-top:0.25rem;">
-        <button id="calModalJumpBtn" type="button" class="btn btn-sm">
-          Ir a editar rutina →
-        </button>
-        <div style="display:flex; gap:0.5rem;">
-          <button id="calModalClearBtn" type="button" class="btn btn-danger btn-sm">Limpiar día</button>
-          <button id="calModalSaveBtn" type="button" class="btn btn-primary btn-sm">Guardar</button>
-        </div>
+        <p style="font-size:0.78rem; color:var(--muted); margin-top:12px;">
+          Al introducir peso y % de grasa, se estima automáticamente la masa muscular esquelética como referencia, pero puedes sobrescribir el dato exacto de tu báscula de bioimpedancia o antropometría.
+        </p>
       </div>
     </div>
-  </div>
+  </section>
+</div>
 
-  <!-- ======================================================================= -->
-  <!-- MODAL DE CONFIRMACIÓN GENÉRICO (SIN window.confirm)                     -->
-  <!-- ======================================================================= -->
-  <div id="confirmModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
-    <div class="modal-box">
-      <h3 id="confirmModalTitle" style="font-size:1.05rem; font-weight:800;">Confirmar</h3>
-      <p id="confirmModalMessage" style="font-size:0.85rem; color:var(--text-muted);"></p>
-      <div style="display:flex; justify-content:flex-end; gap:0.5rem;">
-        <button id="confirmModalCancel" type="button" class="btn btn-sm">Cancelar</button>
-        <button id="confirmModalAccept" type="button" class="btn btn-danger btn-sm">Confirmar</button>
-      </div>
+<!-- MODAL CALENDARIO -->
+<div class="modal-backdrop" id="dayModal">
+  <div class="modal">
+    <h3 style="margin-top:0;" id="modalDateTitle">Día</h3>
+    <div class="field" style="margin-bottom:10px;">
+      <label>Sesión asignada</label>
+      <select id="modalSessionSelect">
+        <option value="">-- Descanso / Sin sesión --</option>
+        <option value="D1">Día 1</option>
+        <option value="D2">Día 2</option>
+        <option value="D3">Día 3</option>
+        <option value="D4">Día 4</option>
+      </select>
+    </div>
+    <div class="field" style="margin-bottom:12px;">
+      <label>Semana de rutina vinculada</label>
+      <select id="modalWeekSelect">
+        <option value="1">Semana 1</option>
+        <option value="2">Semana 2</option>
+        <option value="3">Semana 3</option>
+        <option value="4">Semana 4</option>
+      </select>
+    </div>
+    <label style="display:flex; align-items:center; gap:8px; margin-bottom:16px; cursor:pointer;">
+      <input type="checkbox" id="modalDoneCheck" style="width:17px; height:17px; accent-color:var(--green);" />
+      <span>Marcar entrenamiento como completado</span>
+    </label>
+    <div style="display:flex; justify-content:flex-end; gap:8px;">
+      <button class="btn" onclick="closeModal()">Cancelar</button>
+      <button class="btn btn-primary" onclick="saveDayModal()">Guardar</button>
     </div>
   </div>
+</div>
 
-  <script>
-    /**
-     * =========================================================================
-     * CONSTANTES Y PLANTILLA BASE DE 4 DÍAS / SEMANA
-     * =========================================================================
-     */
-    const STORAGE_KEY = 'rutina_gym_mensual_v2';
+<script>
+const STORAGE_KEY = "fitness_tracker_chico_4d_v1";
 
-    const MONTH_NAMES = [
-      'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
-      'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'
-    ];
+const DEFAULT_EXERCISES = {
+  "Glúteo": [
+    "Hip Thrust con barra",
+    "Hip Thrust en máquina",
+    "Patada de glúteo en polea",
+    "Abducciones en máquina",
+    "Puente de glúteo con mancuerna",
+    "Pull-through en polea"
+  ],
+  "Femoral": [
+    "Peso Muerto Rumano con mancuernas",
+    "Peso Muerto Rumano con barra",
+    "Curl femoral tumbado",
+    "Curl femoral sentado",
+    "Buenos días en multipower"
+  ],
+  "Cuádriceps": [
+    "Sentadilla en multipower",
+    "Sentadilla libre",
+    "Prensa inclinada 45°",
+    "Zancadas búlgaras con mancuernas",
+    "Extensiones de cuádriceps",
+    "Sentadilla Jaca (Hack Squat)"
+  ],
+  "Gemelo": [
+    "Elevación de talones de pie",
+    "Elevación de talones sentado",
+    "Gemelo en prensa"
+  ],
+  "Pecho": [
+    "Press inclinado con mancuernas",
+    "Press banca en multipower",
+    "Aperturas en máquina (Peck Deck)",
+    "Press banca plano con barra",
+    "Fondos en paralelas para pecho",
+    "Cruce de poleas"
+  ],
+  "Hombro": [
+    "Press militar con mancuernas",
+    "Elevaciones laterales con mancuernas",
+    "Elevaciones laterales en polea",
+    "Pájaros posteriores en máquina",
+    "Face pull en polea"
+  ],
+  "Tríceps": [
+    "Extensión de tríceps en polea con cuerda",
+    "Extensión tras nuca con mancuerna",
+    "Press francés con barra Z",
+    "Fondos en máquina"
+  ],
+  "Espalda": [
+    "Jalón al pecho agarre ancho",
+    "Jalón al pecho agarre neutro",
+    "Remo Gironda en polea baja",
+    "Remo unilateral con mancuerna",
+    "Dominadas pronas o asistidas",
+    "Remo con barra inclinado",
+    "Remo en máquina con apoyo al pecho"
+  ],
+  "Bíceps": [
+    "Curl alterno con mancuernas",
+    "Curl martillo con mancuernas",
+    "Curl con barra Z",
+    "Curl inclinado con mancuernas",
+    "Curl en polea baja"
+  ],
+  "Core": [
+    "Crunch en polea alta",
+    "Plancha abdominal",
+    "Elevaciones de piernas colgada",
+    "Dead bug"
+  ]
+};
 
-    const MUSCLE_GROUPS = [
-      { id: 'pecho', label: 'Pecho', color: '#38bdf8' },
-      { id: 'hombro', label: 'Hombro', color: '#818cf8' },
-      { id: 'triceps', label: 'Tríceps', color: '#22d3ee' },
-      { id: 'espalda', label: 'Espalda', color: '#10b981' },
-      { id: 'biceps', label: 'Bíceps', color: '#2dd4bf' },
-      { id: 'femoral', label: 'Femoral', color: '#f59e0b' },
-      { id: 'cuadriceps', label: 'Cuádriceps', color: '#a855f7' },
-      { id: 'gluteo', label: 'Glúteo', color: '#e879f9' },
-      { id: 'gemelo', label: 'Gemelo', color: '#a78bfa' },
-      { id: 'core', label: 'Core', color: '#fb7185' },
-    ];
+const DAYS_LIST = [
+  { id: "D1", label: "Día 1" },
+  { id: "D2", label: "Día 2" },
+  { id: "D3", label: "Día 3" },
+  { id: "D4", label: "Día 4" }
+];
 
-    const DEFAULT_EXERCISES = {
-      pecho: [
-        'Press banca con barra',
-        'Press inclinado con mancuernas',
-        'Fondos en paralelas (pecho)',
-        'Cruce en poleas / Contractora',
-      ],
-      hombro: [
-        'Press militar con mancuernas o barra',
-        'Elevaciones laterales en polea o mancuerna',
-        'Pájaros / Deltoide posterior en máquina',
-        'Elevaciones laterales en máquina',
-      ],
-      triceps: [
-        'Press francés / Extensión trasnuca en polea',
-        'Extensión de tríceps en polea con cuerda',
-        'Fondos en máquina o paralelas',
-      ],
-      espalda: [
-        'Jalón al pecho en polea',
-        'Remo con apoyo en el pecho / Máquina',
-        'Remo con barra o mancuerna',
-        'Pullover en polea',
-      ],
-      biceps: [
-        'Curl de bíceps con barra o EZ',
-        'Curl inclinado con mancuernas',
-        'Curl martillo',
-      ],
-      femoral: [
-        'Peso muerto rumano con mancuernas o barra',
-        'Curl femoral tumbado o sentado',
-        'Curl femoral sentado en máquina',
-      ],
-      cuadriceps: [
-        'Sentadilla libre o en multipower',
-        'Prensa inclinada de piernas',
-        'Extensiones de cuádriceps en máquina',
-        'Sentadilla jaca / Zancadas',
-      ],
-      gluteo: [
-        'Hip Thrust con barra o máquina',
-        'Patada de glúteo en polea o máquina',
-        'Aductores en máquina',
-      ],
-      gemelo: [
-        'Elevación de gemelos de pie',
-        'Elevación de gemelos sentado',
-      ],
-      core: [
-        'Crunch en polea alta',
-        'Elevación de piernas colgado o en paralelas',
-        'Plancha abdominal lastrada / Rueda abdominal',
-      ],
+let memoryStore = null;
+function readRawStore() {
+  try {
+    return window.localStorage.getItem(STORAGE_KEY);
+  } catch (e) {
+    return memoryStore;
+  }
+}
+function writeRawStore(val) {
+  memoryStore = val;
+  try {
+    window.localStorage.setItem(STORAGE_KEY, val);
+  } catch (e) {}
+}
+function removeRawStore() {
+  memoryStore = null;
+  try {
+    window.localStorage.removeItem(STORAGE_KEY);
+  } catch (e) {}
+}
+
+function getDefaultState() {
+  return {
+    exercises: JSON.parse(JSON.stringify(DEFAULT_EXERCISES)),
+    profile: { height: 178, age: 28, sex: "male", activity: 1.55, goal: "recomp" },
+    months: {}
+  };
+}
+
+function loadState() {
+  try {
+    const raw = readRawStore();
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      return {
+        exercises: parsed.exercises || JSON.parse(JSON.stringify(DEFAULT_EXERCISES)),
+        profile: Object.assign({ height: 165, age: 27, sex: "female", activity: 1.55, goal: "recomp" }, parsed.profile || {}),
+        months: parsed.months || {}
+      };
+    }
+  } catch (e) {}
+  return getDefaultState();
+}
+
+let state = loadState();
+let currentDate = new Date(2026, 11, 1);
+let activeWeek = 1;
+let modalDayNum = null;
+
+function saveState() {
+  writeRawStore(JSON.stringify(state));
+  const badge = document.getElementById("saveStatus");
+  if (badge) {
+    badge.textContent = "Guardado ✓";
+    setTimeout(() => { badge.textContent = "Autoguardado activo"; }, 1200);
+  }
+}
+
+function getMonthKey(d = currentDate) {
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, "0");
+  return `${y}-${m}`;
+}
+
+function getFirstMuscle() {
+  const muscles = Object.keys(state.exercises || {});
+  return muscles.length ? muscles[0] : "Glúteo";
+}
+
+function getFirstExerciseForMuscle(muscle) {
+  const list = (state.exercises && state.exercises[muscle]) || [];
+  return list.length ? list[0] : "";
+}
+
+function createEmptySlot() {
+  const muscle = getFirstMuscle();
+  return {
+    muscle,
+    exercise: getFirstExerciseForMuscle(muscle),
+    sets: "",
+    reps: "",
+    weight: "",
+    done: false
+  };
+}
+
+function ensureMonthData(key) {
+  if (!state.months[key]) {
+    const weeks = {};
+    for (let w = 1; w <= 4; w++) {
+      weeks[w] = {};
+      DAYS_LIST.forEach(day => {
+        weeks[w][day.id] = [createEmptySlot()];
+      });
+    }
+    state.months[key] = {
+      weeks,
+      calendar: {},
+      body: { weight: "", fat: "", muscle: "", calories: "" }
     };
-
-    const ROUTINE_TEMPLATE = [
-      {
-        id: 'dia-1',
-        shortTitle: 'D1 Empujes',
-        title: 'Día 1 — Empujes',
-        subtitle: '3 Pecho · 2 Hombro · 2 Tríceps',
-        calClass: 'cal-d1',
-        color: '#38bdf8',
-        blocks: [
-          {
-            groupId: 'pecho',
-            label: 'Pecho',
-            slots: [
-              { id: 'd1-pecho-1', defaultSets: 3, defaultReps: '8', defaultWeight: '70' },
-              { id: 'd1-pecho-2', defaultSets: 3, defaultReps: '10', defaultWeight: '28' },
-              { id: 'd1-pecho-3', defaultSets: 3, defaultReps: '12', defaultWeight: '20' },
-            ],
-          },
-          {
-            groupId: 'hombro',
-            label: 'Hombro',
-            slots: [
-              { id: 'd1-hombro-1', defaultSets: 3, defaultReps: '10', defaultWeight: '22' },
-              { id: 'd1-hombro-2', defaultSets: 4, defaultReps: '15', defaultWeight: '12' },
-            ],
-          },
-          {
-            groupId: 'triceps',
-            label: 'Tríceps',
-            slots: [
-              { id: 'd1-triceps-1', defaultSets: 3, defaultReps: '12', defaultWeight: '30' },
-              { id: 'd1-triceps-2', defaultSets: 3, defaultReps: '15', defaultWeight: '25' },
-            ],
-          },
-        ],
-      },
-      {
-        id: 'dia-2',
-        shortTitle: 'D2 Tracción',
-        title: 'Día 2 — Tracción',
-        subtitle: '3 Espalda · 2 Bíceps · 2 Femoral',
-        calClass: 'cal-d2',
-        color: '#10b981',
-        blocks: [
-          {
-            groupId: 'espalda',
-            label: 'Espalda',
-            slots: [
-              { id: 'd2-espalda-1', defaultSets: 3, defaultReps: '10', defaultWeight: '65' },
-              { id: 'd2-espalda-2', defaultSets: 3, defaultReps: '10', defaultWeight: '60' },
-              { id: 'd2-espalda-3', defaultSets: 3, defaultReps: '12', defaultWeight: '50' },
-            ],
-          },
-          {
-            groupId: 'femoral',
-            label: 'Femoral',
-            slots: [
-              { id: 'd2-femoral-1', defaultSets: 3, defaultReps: '8', defaultWeight: '80' },
-              { id: 'd2-femoral-2', defaultSets: 3, defaultReps: '12', defaultWeight: '45' },
-            ],
-          },
-          {
-            groupId: 'biceps',
-            label: 'Bíceps',
-            slots: [
-              { id: 'd2-biceps-1', defaultSets: 3, defaultReps: '10', defaultWeight: '30' },
-              { id: 'd2-biceps-2', defaultSets: 3, defaultReps: '12', defaultWeight: '14' },
-            ],
-          },
-        ],
-      },
-      {
-        id: 'dia-3',
-        shortTitle: 'D3 Pierna',
-        title: 'Día 3 — Pierna (Anterior)',
-        subtitle: '3 Cuádriceps · 2 Glúteo · 1 Gemelo · 1 Core',
-        calClass: 'cal-d3',
-        color: '#a855f7',
-        blocks: [
-          {
-            groupId: 'cuadriceps',
-            label: 'Cuádriceps',
-            slots: [
-              { id: 'd3-cuad-1', defaultSets: 3, defaultReps: '8', defaultWeight: '90' },
-              { id: 'd3-cuad-2', defaultSets: 3, defaultReps: '12', defaultWeight: '140' },
-              { id: 'd3-cuad-3', defaultSets: 3, defaultReps: '15', defaultWeight: '55' },
-            ],
-          },
-          {
-            groupId: 'gluteo',
-            label: 'Glúteo',
-            slots: [
-              { id: 'd3-gluteo-1', defaultSets: 3, defaultReps: '10', defaultWeight: '100' },
-              { id: 'd3-gluteo-2', defaultSets: 3, defaultReps: '15', defaultWeight: '35' },
-            ],
-          },
-          {
-            groupId: 'gemelo',
-            label: 'Gemelo',
-            slots: [
-              { id: 'd3-gemelo-1', defaultSets: 4, defaultReps: '15', defaultWeight: '70' },
-            ],
-          },
-          {
-            groupId: 'core',
-            label: 'Core',
-            slots: [
-              { id: 'd3-core-1', defaultSets: 3, defaultReps: '15', defaultWeight: '25' },
-            ],
-          },
-        ],
-      },
-      {
-        id: 'dia-4',
-        shortTitle: 'D4 Torso/Brazo',
-        title: 'Día 4 — Torso & Brazos (Frec. 2)',
-        subtitle: '2 Pecho · 2 Espalda · 2 Hombro · 1 Bíceps · 1 Tríceps',
-        calClass: 'cal-d4',
-        color: '#f59e0b',
-        blocks: [
-          {
-            groupId: 'pecho',
-            label: 'Pecho',
-            slots: [
-              { id: 'd4-pecho-1', defaultSets: 3, defaultReps: '10', defaultWeight: '65' },
-              { id: 'd4-pecho-2', defaultSets: 3, defaultReps: '15', defaultWeight: '18' },
-            ],
-          },
-          {
-            groupId: 'espalda',
-            label: 'Espalda',
-            slots: [
-              { id: 'd4-espalda-1', defaultSets: 3, defaultReps: '10', defaultWeight: '60' },
-              { id: 'd4-espalda-2', defaultSets: 3, defaultReps: '12', defaultWeight: '45' },
-            ],
-          },
-          {
-            groupId: 'hombro',
-            label: 'Hombro',
-            slots: [
-              { id: 'd4-hombro-1', defaultSets: 4, defaultReps: '15', defaultWeight: '12' },
-              { id: 'd4-hombro-2', defaultSets: 3, defaultReps: '15', defaultWeight: '20' },
-            ],
-          },
-          {
-            groupId: 'biceps',
-            label: 'Bíceps',
-            slots: [
-              { id: 'd4-biceps-1', defaultSets: 3, defaultReps: '12', defaultWeight: '14' },
-            ],
-          },
-          {
-            groupId: 'triceps',
-            label: 'Tríceps',
-            slots: [
-              { id: 'd4-triceps-1', defaultSets: 3, defaultReps: '12', defaultWeight: '25' },
-            ],
-          },
-        ],
-      },
-    ];
-
-    /**
-     * =========================================================================
-     * HELPERS DE FECHA Y ESTADO MENSUAL
-     * =========================================================================
-     */
-    function getTodayISO() {
-      const now = new Date();
-      const y = now.getFullYear();
-      const m = String(now.getMonth() + 1).padStart(2, '0');
-      const d = String(now.getDate()).padStart(2, '0');
-      return `${y}-${m}-${d}`;
-    }
-
-    function getCurrentMonthKey() {
-      const now = new Date();
-      return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
-    }
-
-    function parseMonthKey(monthKey) {
-      const [yStr, mStr] = monthKey.split('-');
-      return { year: parseInt(yStr, 10), monthIndex: parseInt(mStr, 10) - 1 };
-    }
-
-    function formatMonthKey(year, monthIndex) {
-      const d = new Date(year, monthIndex, 1);
-      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
-    }
-
-    function getPreviousMonthKey(monthKey) {
-      const { year, monthIndex } = parseMonthKey(monthKey);
-      return formatMonthKey(year, monthIndex - 1);
-    }
-
-    function createDefaultProfile() {
-      return {
-        heightCm: 178,
-        age: 28,
-        sex: 'male',
-        activityFactor: 1.55,
-        goal: 'recomp',
-      };
-    }
-
-    function createDefaultBodyEntry() {
-      return {
-        weightKg: null,
-        bodyFatPct: null,
-        muscleKg: null,
-        muscleManual: false,
-        customCalories: null,
-        notes: '',
-      };
-    }
-
-    /**
-     * Crea la estructura de 4 semanas para un mes concreto.
-     */
-    function createMonthWeeksData(exercisesCatalog) {
-// ... existing code ... -->
-      const currentMonth = getCurrentMonthKey();
-      return {
-        activeMainTab: 'dashboard',
-        activeMonthKey: currentMonth,
-        activeWeekNum: 1,
-        activeDayId: 'dia-1',
-        activeCatalogFilter: 'all',
-        profile: createDefaultProfile(),
-        exercises,
-        months: {
-          [currentMonth]: {
-            weeks: createMonthWeeksData(exercises),
-            calendar: {}, // 'YYYY-MM-DD': { routineId: 'dia-1'|'rest', weekNum: 1..4, completed: boolean }
-            body: createDefaultBodyEntry(),
-          },
-        },
-      };
-    }
-
-    function ensureMonthExists(targetState, monthKey) {
-      if (!targetState.months) targetState.months = {};
-      if (!targetState.months[monthKey]) {
-        targetState.months[monthKey] = {
-          weeks: createMonthWeeksData(targetState.exercises),
-          calendar: {},
-          body: createDefaultBodyEntry(),
-        };
-      }
-      if (!targetState.months[monthKey].weeks) {
-        targetState.months[monthKey].weeks = createMonthWeeksData(targetState.exercises);
-      }
-      if (!targetState.months[monthKey].calendar) {
-        targetState.months[monthKey].calendar = {};
-      }
-      if (!targetState.months[monthKey].body) {
-        targetState.months[monthKey].body = createDefaultBodyEntry();
-      }
-    }
-
-    function loadState() {
-      const fallback = createDefaultState();
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return fallback;
-        const parsed = JSON.parse(raw);
-
-        const mergedExercises = {};
-        MUSCLE_GROUPS.forEach((g) => {
-          const list = Array.isArray(parsed.exercises?.[g.id])
-            ? parsed.exercises[g.id].filter((x) => typeof x === 'string' && x.trim())
-            : [...(DEFAULT_EXERCISES[g.id] || [])];
-          mergedExercises[g.id] = Array.from(new Set(list));
-        });
-
-        const stateObj = {
-          activeMainTab: ['dashboard', 'planner', 'body', 'library'].includes(parsed.activeMainTab)
-            ? parsed.activeMainTab
-            : 'dashboard',
-          activeMonthKey: typeof parsed.activeMonthKey === 'string' && /^\d{4}-\d{2}$/.test(parsed.activeMonthKey)
-            ? parsed.activeMonthKey
-            : getCurrentMonthKey(),
-          activeWeekNum: [1, 2, 3, 4].includes(Number(parsed.activeWeekNum))
-            ? Number(parsed.activeWeekNum)
-            : 1,
-          activeDayId: ROUTINE_TEMPLATE.some((d) => d.id === parsed.activeDayId)
-            ? parsed.activeDayId
-            : 'dia-1',
-          activeCatalogFilter: ['all', ...MUSCLE_GROUPS.map((g) => g.id)].includes(parsed.activeCatalogFilter)
-            ? parsed.activeCatalogFilter
-            : 'all',
-          profile: {
-            ...createDefaultProfile(),
-            ...(parsed.profile && typeof parsed.profile === 'object' ? parsed.profile : {}),
-          },
-          exercises: mergedExercises,
-          months: parsed.months && typeof parsed.months === 'object' ? parsed.months : {},
-        };
-
-        ensureMonthExists(stateObj, stateObj.activeMonthKey);
-        return stateObj;
-      } catch (err) {
-// ... existing code ... -->
-      btnCancel.addEventListener('click', onCancel);
-      btnAccept.addEventListener('click', onOk);
-      modal.classList.remove('hidden');
-    }
-
-    /**
-     * =========================================================================
-     * CÁLCULO DE COMPOSICIÓN CORPORAL, TDEE, CALORÍAS Y MACROS
-     * =========================================================================
-     */
-    function computeBodyAndNutrition(monthKey) {
-      ensureMonthExists(state, monthKey);
-      const profile = state.profile || createDefaultProfile();
-      const body = state.months[monthKey].body || createDefaultBodyEntry();
-
-      const prevKey = getPreviousMonthKey(monthKey);
-      const prevBody = state.months[prevKey]?.body || null;
-
-      const weight = Number.isFinite(Number(body.weightKg)) && Number(body.weightKg) > 0
-        ? Number(body.weightKg)
-        : null;
-      const bodyFat = Number.isFinite(Number(body.bodyFatPct)) && Number(body.bodyFatPct) > 0
-        ? Number(body.bodyFatPct)
-        : null;
-
-      // Si no se editó manualmente y hay peso + % grasa, sugerimos masa magra / muscular estimada
-      let muscle = Number.isFinite(Number(body.muscleKg)) && Number(body.muscleKg) > 0
-        ? Number(body.muscleKg)
-        : null;
-
-      if (muscle === null && weight !== null && bodyFat !== null) {
-        muscle = Math.round(weight * (1 - bodyFat / 100) * 10) / 10;
-      }
-
-      // Cálculo de TMB (BMR)
-      let bmr = null;
-      if (weight !== null) {
-        if (bodyFat !== null) {
-          // Fórmula Katch-McArdle usando masa magra
-          const leanMass = weight * (1 - bodyFat / 100);
-          bmr = 370 + 21.6 * leanMass;
-        } else {
-          // Fórmula Mifflin-St Jeor
-          const h = Number(profile.heightCm) || 175;
-          const a = Number(profile.age) || 28;
-          const sexOffset = profile.sex === 'female' ? -161 : 5;
-          bmr = 10 * weight + 6.25 * h - 5 * a + sexOffset;
+  } else {
+    if (!state.months[key].weeks) state.months[key].weeks = {};
+    for (let w = 1; w <= 4; w++) {
+      if (!state.months[key].weeks[w]) state.months[key].weeks[w] = {};
+      DAYS_LIST.forEach(day => {
+        if (!Array.isArray(state.months[key].weeks[w][day.id])) {
+          state.months[key].weeks[w][day.id] = [createEmptySlot()];
         }
-      }
-
-      const activity = Number(profile.activityFactor) || 1.55;
-      const goalAdjustMap = { cut: -400, recomp: 0, bulk: 300 };
-      const goalOffset = goalAdjustMap[profile.goal] ?? 0;
-
-      const recommendedCalories = bmr !== null ? Math.round((bmr * activity + goalOffset) / 10) * 10 : null;
-      const customCal = Number.isFinite(Number(body.customCalories)) && Number(body.customCalories) > 0
-        ? Math.round(Number(body.customCalories))
-        : null;
-      const activeCalories = customCal ?? recommendedCalories;
-
-      // Macros diarios sugeridos (Proteína 2g/kg, Grasas 0.85g/kg, Carbos resto)
-      let macros = null;
-      if (activeCalories && weight) {
-        const proteinG = Math.round(weight * 2.0);
-        const fatG = Math.round(weight * 0.85);
-        const remainingKcal = Math.max(120, activeCalories - (proteinG * 4 + fatG * 9));
-        const carbsG = Math.round(remainingKcal / 4);
-        macros = { proteinG, fatG, carbsG };
-      }
-
-      // Variaciones respecto al mes anterior
-      const prevWeight = prevBody && Number(prevBody.weightKg) > 0 ? Number(prevBody.weightKg) : null;
-      const prevFat = prevBody && Number(prevBody.bodyFatPct) > 0 ? Number(prevBody.bodyFatPct) : null;
-      const prevMuscle = prevBody && Number(prevBody.muscleKg) > 0 ? Number(prevBody.muscleKg) : null;
-
-      const weightDelta = weight !== null && prevWeight !== null ? Math.round((weight - prevWeight) * 10) / 10 : null;
-      const fatDelta = bodyFat !== null && prevFat !== null ? Math.round((bodyFat - prevFat) * 10) / 10 : null;
-      const muscleDelta = muscle !== null && prevMuscle !== null ? Math.round((muscle - prevMuscle) * 10) / 10 : null;
-
-      return {
-        profile,
-        body,
-        weight,
-        bodyFat,
-        muscle,
-        recommendedCalories,
-        activeCalories,
-        macros,
-        weightDelta,
-        fatDelta,
-        muscleDelta,
-      };
+      });
     }
+    if (!state.months[key].calendar) state.months[key].calendar = {};
+    if (!state.months[key].body) state.months[key].body = { weight: "", fat: "", muscle: "", calories: "" };
+  }
+  return state.months[key];
+}
 
-    /**
-     * =========================================================================
-     * CÁLCULO ANALÍTICO DEL MES ACTIVO (KPIs, VOLUMEN, SERIES POR MÚSCULO, PRs)
-     * =========================================================================
-     */
-    function computeMonthlyAnalytics(monthKey) {
-// ... existing code ... -->
-    /**
-     * =========================================================================
-     * RENDERIZADO DEL DASHBOARD (KPIs, CALENDARIO, CANVAS CHARTS Y TOP 5)
-     * =========================================================================
-     */
-    function renderDashboard() {
-      const analytics = computeMonthlyAnalytics(state.activeMonthKey);
-      renderKpis(analytics);
-      renderDashboardBodyKpis();
-      renderCalendar();
-      renderMuscleBarChart(analytics);
-      renderWeeklyProgressChart(analytics);
-      renderBodyEvolutionChart();
-      renderTopExercises(analytics);
-    }
+function switchTab(tab) {
+  document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+  ["dashboard", "rutina", "ejercicios", "cuerpo"].forEach(id => {
+    const el = document.getElementById("tab-" + id);
+    if (el) el.classList.toggle("hidden", id !== tab);
+  });
+  renderAll();
+}
 
-    function formatDeltaBadge(delta, unit, inverseGood = false) {
-      if (delta === null || delta === undefined) {
-        return `<span class="delta-pill">Sin mes previo</span>`;
+function changeMonth(delta) {
+  currentDate = new Date(currentDate.getFullYear(), currentDate.getMonth() + delta, 1);
+  renderAll();
+}
+
+function selectWeek(w) {
+  activeWeek = w;
+  document.querySelectorAll(".pill").forEach(p => p.classList.toggle("active", Number(p.dataset.week) === w));
+  renderRoutine();
+}
+
+function renderAll() {
+  const key = getMonthKey();
+  ensureMonthData(key);
+  const label = currentDate.toLocaleDateString("es-ES", { month: "long", year: "numeric" });
+  document.getElementById("currentMonthLabel").textContent = label;
+  document.getElementById("monthKeyBadge").textContent = key;
+  document.getElementById("bodyMonthLabel").textContent = label;
+
+  renderDashboard();
+  renderRoutine();
+  renderLibrary();
+  renderBodyForm();
+}
+
+function renderDashboard() {
+  const key = getMonthKey();
+  const mData = ensureMonthData(key);
+
+  const prevDate = new Date(currentDate.getFullYear(), currentDate.getMonth() - 1, 1);
+  const prevKey = getMonthKey(prevDate);
+  const prevBody = state.months[prevKey]?.body || {};
+
+  const b = mData.body;
+  document.getElementById("kpiWeight").textContent = b.weight ? `${b.weight} kg` : "-- kg";
+  document.getElementById("kpiFat").textContent = b.fat ? `${b.fat} %` : "-- %";
+  document.getElementById("kpiMuscle").textContent = b.muscle ? `${b.muscle} kg` : "-- kg";
+  document.getElementById("kpiCalories").textContent = b.calories ? `${b.calories} kcal` : "-- kcal";
+
+  setDelta("kpiWeightDelta", b.weight, prevBody.weight, "kg", false);
+  setDelta("kpiFatDelta", b.fat, prevBody.fat, "%", false);
+  setDelta("kpiMuscleDelta", b.muscle, prevBody.muscle, "kg", true);
+
+  if (b.calories && b.weight) {
+    const prot = Math.round(Number(b.weight) * 2);
+    const fat = Math.round(Number(b.weight) * 0.9);
+    const carb = Math.max(0, Math.round((Number(b.calories) - (prot * 4 + fat * 9)) / 4));
+    document.getElementById("kpiMacrosSub").textContent = `${prot}g P • ${carb}g C • ${fat}g G`;
+  } else {
+    document.getElementById("kpiMacrosSub").textContent = "Configura peso y kcal";
+  }
+
+  let totalVolume = 0;
+  let completedSets = 0;
+  const muscleSets = {};
+  const exStats = {};
+
+  for (let w = 1; w <= 4; w++) {
+    DAYS_LIST.forEach(d => {
+      const slots = mData.weeks[w][d.id] || [];
+      slots.forEach(s => {
+        const sets = Number(s.sets) || 0;
+        const reps = Number(s.reps) || 0;
+        const weight = Number(s.weight) || 0;
+        if (s.done) {
+          completedSets += sets;
+          const vol = sets * reps * weight;
+          totalVolume += vol;
+          if (s.muscle) {
+            muscleSets[s.muscle] = (muscleSets[s.muscle] || 0) + sets;
+          }
+          if (s.exercise) {
+            if (!exStats[s.exercise]) {
+              exStats[s.exercise] = { muscle: s.muscle || "--", max: 0, vol: 0 };
+            }
+            if (weight > exStats[s.exercise].max) exStats[s.exercise].max = weight;
+            exStats[s.exercise].vol += vol;
+          }
+        }
+      });
+    });
+  }
+
+  const calValues = Object.values(mData.calendar);
+  const doneDays = calValues.filter(c => c.done && c.session).length;
+  document.getElementById("kpiSessions").textContent = `${doneDays} / 16`;
+  document.getElementById("kpiAdherence").textContent = `${Math.round((doneDays / 16) * 100)}% cumplimiento mensual`;
+  document.getElementById("kpiVolume").textContent = `${totalVolume.toLocaleString("es-ES")} kg`;
+  document.getElementById("kpiSets").textContent = `${completedSets} series`;
+  document.getElementById("kpiCalDone").textContent = `${doneDays} días`;
+
+  const topMuscleEntry = Object.entries(muscleSets).sort((a, b) => b[1] - a[1])[0];
+  document.getElementById("kpiTopMuscle").textContent = topMuscleEntry
+    ? `Grupo top: ${topMuscleEntry[0]} (${topMuscleEntry[1]} s)`
+    : "Grupo top: --";
+
+  renderCalendar(mData);
+  drawMuscleChart(muscleSets);
+  drawBodyChart();
+  renderTopExercises(exStats);
+  renderWeeklyProgression(mData);
+}
+
+function renderWeeklyProgression(mData) {
+  const tbody = document.getElementById("weeklyProgressionBody");
+  if (!tbody) return;
+  const rows = [];
+  let prevVol = null;
+
+  for (let w = 1; w <= 4; w++) {
+    let wSets = 0;
+    let wVol = 0;
+    DAYS_LIST.forEach(d => {
+      const slots = mData.weeks[w][d.id] || [];
+      slots.forEach(s => {
+        const sets = Number(s.sets) || 0;
+        const reps = Number(s.reps) || 0;
+        const weight = Number(s.weight) || 0;
+        if (s.done) {
+          wSets += sets;
+          wVol += sets * reps * weight;
+        }
+      });
+    });
+
+    let deltaHtml = `<span style="color:var(--muted);">Base inicial</span>`;
+    if (prevVol !== null) {
+      const diff = wVol - prevVol;
+      if (diff > 0) {
+        deltaHtml = `<span class="delta-pos">+${diff.toLocaleString("es-ES")} kg</span>`;
+      } else if (diff < 0) {
+        deltaHtml = `<span class="delta-neg">${diff.toLocaleString("es-ES")} kg</span>`;
+      } else {
+        deltaHtml = `<span style="color:var(--muted);">0 kg</span>`;
       }
-      if (delta === 0) {
-        return `<span class="delta-pill">0 ${unit} vs mes ant.</span>`;
-      }
-      const sign = delta > 0 ? '+' : '';
-      const isPositiveGood = inverseGood ? delta < 0 : delta > 0;
-      const cls = isPositiveGood ? 'up' : 'warn';
-      return `<span class="delta-pill ${cls}">${sign}${delta} ${unit} vs mes ant.</span>`;
     }
+    prevVol = wVol;
 
-    function renderDashboardBodyKpis() {
-      const container = document.getElementById('dashboardBodyKpiGrid');
-      if (!container) return;
+    rows.push(`
+      <tr>
+        <td><strong>Semana ${w}</strong></td>
+        <td>${wSets} series</td>
+        <td>${wVol.toLocaleString("es-ES")} kg</td>
+        <td>${deltaHtml}</td>
+      </tr>
+    `);
+  }
 
-      const info = computeBodyAndNutrition(state.activeMonthKey);
-      const heightText = info.profile.heightCm ? `${info.profile.heightCm} cm` : '-- cm';
+  tbody.innerHTML = rows.join("");
+}
 
-      const weightText = info.weight !== null ? `${info.weight} kg` : 'Sin registrar';
-      const fatText = info.bodyFat !== null ? `${info.bodyFat}%` : 'Sin registrar';
-      const muscleText = info.muscle !== null ? `${info.muscle} kg` : 'Sin registrar';
-      const calText = info.activeCalories !== null ? `${info.activeCalories.toLocaleString('es-ES')} kcal` : 'Configurar';
+function setDelta(elId, curr, prev, unit, positiveIsGood) {
+  const el = document.getElementById(elId);
+  if (!curr || !prev) {
+    el.textContent = "Sin registro mes anterior";
+    el.className = "kpi-sub";
+    return;
+  }
+  const diff = (Number(curr) - Number(prev)).toFixed(1);
+  if (Number(diff) === 0) {
+    el.textContent = `Sin cambios (0 ${unit})`;
+    el.className = "kpi-sub";
+    return;
+  }
+  const sign = Number(diff) > 0 ? "+" : "";
+  const good = positiveIsGood ? Number(diff) > 0 : Number(diff) < 0;
+  el.textContent = `${sign}${diff} ${unit} vs mes anterior`;
+  el.className = `kpi-sub ${good ? "delta-pos" : "delta-neg"}`;
+}
 
-      const macrosSub = info.macros
-        ? `P: ${info.macros.proteinG}g · C: ${info.macros.carbsG}g · G: ${info.macros.fatG}g`
-        : `Altura base: ${heightText} · Añade tu peso`;
+function renderCalendar(mData) {
+  const grid = document.getElementById("calendarGrid");
+  grid.innerHTML = "";
+  ["L", "M", "X", "J", "V", "S", "D"].forEach(d => {
+    const h = document.createElement("div");
+    h.className = "cal-head";
+    h.textContent = d;
+    grid.appendChild(h);
+  });
 
-      container.innerHTML = `
-        <div class="body-kpi-card">
-          <div style="display:flex; justify-content:space-between; align-items:center; gap:0.4rem;">
-            <span class="kpi-title">Peso Corporal</span>
-            ${formatDeltaBadge(info.weightDelta, 'kg', false)}
-          </div>
-          <div class="kpi-value" style="font-size:1.45rem;">${weightText}</div>
-          <div class="kpi-sub">Altura: <strong style="color:var(--text-main);">${heightText}</strong></div>
+  const year = currentDate.getFullYear();
+  const month = currentDate.getMonth();
+  const firstDay = new Date(year, month, 1).getDay();
+  const offset = firstDay === 0 ? 6 : firstDay - 1;
+  const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+  for (let i = 0; i < offset; i++) {
+    const empty = document.createElement("div");
+    empty.className = "cal-day empty";
+    grid.appendChild(empty);
+  }
+
+  for (let day = 1; day <= daysInMonth; day++) {
+    const info = mData.calendar[day] || {};
+    const cell = document.createElement("div");
+    cell.className = "cal-day" + (info.done && info.session ? " done" : "");
+    cell.onclick = () => openDayModal(day);
+
+    const num = document.createElement("div");
+    num.className = "cal-num";
+    num.textContent = day;
+    cell.appendChild(num);
+
+    if (info.session) {
+      const tag = document.createElement("div");
+      tag.className = "cal-tag";
+      tag.textContent = `${info.session} • S${info.week || 1}${info.done ? " ✓" : ""}`;
+      cell.appendChild(tag);
+    }
+    grid.appendChild(cell);
+  }
+}
+
+function openDayModal(day) {
+  modalDayNum = day;
+  const mData = ensureMonthData(getMonthKey());
+  const info = mData.calendar[day] || { session: "", week: activeWeek, done: false };
+  document.getElementById("modalDateTitle").textContent = `Día ${day} de ${currentDate.toLocaleDateString("es-ES", { month: "long" })}`;
+  document.getElementById("modalSessionSelect").value = info.session || "";
+  document.getElementById("modalWeekSelect").value = info.week || activeWeek;
+  document.getElementById("modalDoneCheck").checked = !!info.done;
+  document.getElementById("dayModal").style.display = "flex";
+}
+
+function closeModal() {
+  document.getElementById("dayModal").style.display = "none";
+}
+
+function saveDayModal() {
+  const mData = ensureMonthData(getMonthKey());
+  const session = document.getElementById("modalSessionSelect").value;
+  const week = Number(document.getElementById("modalWeekSelect").value);
+  const done = document.getElementById("modalDoneCheck").checked;
+  if (!session) {
+    delete mData.calendar[modalDayNum];
+  } else {
+    mData.calendar[modalDayNum] = { session, week, done };
+  }
+  saveState();
+  closeModal();
+  renderDashboard();
+}
+
+function renderRoutine() {
+  const mData = ensureMonthData(getMonthKey());
+  const container = document.getElementById("routineContainer");
+  container.innerHTML = "";
+  const muscles = Object.keys(state.exercises || {});
+
+  DAYS_LIST.forEach(day => {
+    const card = document.createElement("div");
+    card.className = "day-card";
+    const slots = mData.weeks[activeWeek][day.id] || [];
+    const doneCount = slots.filter(s => s.done).length;
+
+    card.innerHTML = `
+      <div class="day-header">
+        <h4>${day.label}</h4>
+        <div style="display:flex; align-items:center; gap:8px;">
+          <span style="font-size:0.76rem; color:var(--muted);">${doneCount}/${slots.length} hechos</span>
+          <button class="btn btn-sm" onclick="addDaySlot('${day.id}')">+ Ejercicio</button>
         </div>
+      </div>
+    `;
 
-        <div class="body-kpi-card">
-          <div style="display:flex; justify-content:space-between; align-items:center; gap:0.4rem;">
-            <span class="kpi-title">% Grasa Corporal</span>
-            ${formatDeltaBadge(info.fatDelta, '%', true)}
-          </div>
-          <div class="kpi-value" style="font-size:1.45rem; color:#fcd34d;">${fatText}</div>
-          <div class="kpi-sub">Control de composición mensual</div>
+    slots.forEach((slot, idx) => {
+      const currentMuscle = muscles.includes(slot.muscle) ? slot.muscle : (muscles[0] || "");
+      const exList = (state.exercises && state.exercises[currentMuscle]) || [];
+      const currentEx = exList.includes(slot.exercise) ? slot.exercise : (exList[0] || "");
+
+      const muscleOptions = muscles.map(m =>
+        `<option value="${m.replace(/"/g, "&quot;")}" ${m === currentMuscle ? "selected" : ""}>${m}</option>`
+      ).join("");
+
+      const exOptions = exList.map(ex =>
+        `<option value="${ex.replace(/"/g, "&quot;")}" ${ex === currentEx ? "selected" : ""}>${ex}</option>`
+      ).join("");
+
+      const row = document.createElement("div");
+      row.className = "slot-row";
+      row.innerHTML = `
+        <div class="slot-selectors">
+          <select aria-label="Tipo de músculo" onchange="onSlotMuscleChange('${day.id}', ${idx}, this.value)">${muscleOptions}</select>
+          <select aria-label="Tipo de ejercicio" onchange="updateSlot('${day.id}', ${idx}, 'exercise', this.value)">${exOptions}</select>
+          <button class="slot-remove" onclick="removeDaySlot('${day.id}', ${idx})" title="Quitar fila">×</button>
         </div>
-
-        <div class="body-kpi-card">
-          <div style="display:flex; justify-content:space-between; align-items:center; gap:0.4rem;">
-            <span class="kpi-title">Kilos de Músculo</span>
-            ${formatDeltaBadge(info.muscleDelta, 'kg', false)}
+        <div class="slot-metrics">
+          <div>
+            <label>Series</label>
+            <input type="number" min="0" max="20" placeholder="--" value="${slot.sets ?? ""}" oninput="updateSlot('${day.id}', ${idx}, 'sets', this.value)" />
           </div>
-          <div class="kpi-value" style="font-size:1.45rem; color:#6ee7b7;">${muscleText}</div>
-          <div class="kpi-sub">Masa muscular registrada</div>
-        </div>
-
-        <div class="body-kpi-card">
-          <div style="display:flex; justify-content:space-between; align-items:center; gap:0.4rem;">
-            <span class="kpi-title">Calorías Objetivo</span>
-            <span class="delta-pill up">Diario</span>
+          <div>
+            <label>Reps</label>
+            <input type="number" min="0" max="200" placeholder="--" value="${slot.reps ?? ""}" oninput="updateSlot('${day.id}', ${idx}, 'reps', this.value)" />
           </div>
-          <div class="kpi-value" style="font-size:1.45rem; color:var(--accent);">${calText}</div>
-          <div class="kpi-sub">${macrosSub}</div>
+          <div>
+            <label>Peso (kg)</label>
+            <input type="number" step="0.5" min="0" placeholder="--" value="${slot.weight ?? ""}" oninput="updateSlot('${day.id}', ${idx}, 'weight', this.value)" />
+          </div>
+          <input type="checkbox" class="check-done" ${slot.done ? "checked" : ""} onchange="updateSlot('${day.id}', ${idx}, 'done', this.checked)" title="Marcar completado" />
         </div>
       `;
-    }
+      card.appendChild(row);
+    });
 
-    function renderKpis(analytics) {
-// ... existing code ... -->
-        // Etiqueta semana abajo
-        ctx.fillStyle = '#94a3b8';
-        ctx.font = '600 11px -apple-system, BlinkMacSystemFont, sans-serif';
-        ctx.fillText(w.label, xCenter, height - 12);
-      });
-    }
+    container.appendChild(card);
+  });
+}
 
-    /**
-     * Gráfico 3 (Canvas nativo): Evolución mensual de Peso (kg), Músculo (kg) y % Grasa.
-     */
-    function renderBodyEvolutionChart() {
-      const canvas = document.getElementById('bodyEvolutionChartCanvas');
-      const badge = document.getElementById('bodyEvolutionRangeBadge');
-      if (!canvas) return;
+function addDaySlot(dayId) {
+  const mData = ensureMonthData(getMonthKey());
+  mData.weeks[activeWeek][dayId].push(createEmptySlot());
+  saveState();
+  renderRoutine();
+}
 
-      // Recopilar todos los meses con datos biométricos ordenados cronológicamente (máx últimos 6)
-      const allKeys = Object.keys(state.months || {}).sort();
-      const series = [];
+function removeDaySlot(dayId, idx) {
+  const mData = ensureMonthData(getMonthKey());
+  const list = mData.weeks[activeWeek][dayId];
+  if (list.length <= 1) {
+    list[0] = createEmptySlot();
+  } else {
+    list.splice(idx, 1);
+  }
+  saveState();
+  renderRoutine();
+}
 
-      allKeys.forEach((mKey) => {
-        const info = computeBodyAndNutrition(mKey);
-        if (info.weight !== null || info.muscle !== null || info.bodyFat !== null) {
-          const { year, monthIndex } = parseMonthKey(mKey);
-          const shortMonth = `${MONTH_NAMES[monthIndex].slice(0, 3)} ${String(year).slice(2)}`;
-          series.push({
-            key: mKey,
-            label: shortMonth,
-            weight: info.weight,
-            muscle: info.muscle,
-            bodyFat: info.bodyFat,
-          });
-        }
-      });
+function onSlotMuscleChange(dayId, idx, newMuscle) {
+  const mData = ensureMonthData(getMonthKey());
+  const slot = mData.weeks[activeWeek][dayId][idx];
+  slot.muscle = newMuscle;
+  slot.exercise = getFirstExerciseForMuscle(newMuscle);
+  saveState();
+  renderRoutine();
+}
 
-      const visibleSeries = series.slice(-6);
-      if (badge) {
-        badge.textContent = visibleSeries.length > 0 ? `${visibleSeries.length} meses` : 'Sin registros';
+function updateSlot(dayId, idx, field, val) {
+  const mData = ensureMonthData(getMonthKey());
+  const slot = mData.weeks[activeWeek][dayId][idx];
+  slot[field] = val;
+  saveState();
+  if (field === "done") renderRoutine();
+}
+
+function copyPreviousWeek() {
+  if (activeWeek === 1) {
+    alert("Estás en la Semana 1. Selecciona Semana 2, 3 o 4 para copiar los datos de la semana anterior.");
+    return;
+  }
+  const mData = ensureMonthData(getMonthKey());
+  const prev = JSON.parse(JSON.stringify(mData.weeks[activeWeek - 1]));
+  Object.keys(prev).forEach(dayId => {
+    prev[dayId].forEach(s => { s.done = false; });
+  });
+  mData.weeks[activeWeek] = prev;
+  saveState();
+  renderRoutine();
+}
+
+function renderLibrary() {
+  const select = document.getElementById("newExMuscle");
+  const currentVal = select.value;
+  select.innerHTML = Object.keys(state.exercises).map(m => `<option value="${m}">${m}</option>`).join("");
+  if (currentVal && state.exercises[currentVal]) select.value = currentVal;
+
+  const container = document.getElementById("libraryContainer");
+  container.innerHTML = "";
+  Object.entries(state.exercises).forEach(([muscle, list]) => {
+    const card = document.createElement("div");
+    card.className = "card";
+    const items = list.map((ex, i) => `
+      <div class="ex-chip">
+        <span>${ex}</span>
+        <button class="ex-del" onclick="deleteExercise('${muscle}', ${i})" title="Eliminar">×</button>
+      </div>
+    `).join("");
+    card.innerHTML = `<h3><span>${muscle}</span><span style="color:var(--muted); font-size:0.78rem;">${list.length}</span></h3>${items}`;
+    container.appendChild(card);
+  });
+}
+
+function addExercise() {
+  const muscle = document.getElementById("newExMuscle").value;
+  const input = document.getElementById("newExName");
+  const name = input.value.trim();
+  if (!name) return;
+  if (!state.exercises[muscle].includes(name)) {
+    state.exercises[muscle].push(name);
+    saveState();
+    input.value = "";
+    renderLibrary();
+    renderRoutine();
+  }
+}
+
+function deleteExercise(muscle, idx) {
+  if (state.exercises[muscle].length <= 1) {
+    alert("Debe quedar al menos un ejercicio por grupo muscular.");
+    return;
+  }
+  state.exercises[muscle].splice(idx, 1);
+  saveState();
+  renderLibrary();
+  renderRoutine();
+}
+
+function renderBodyForm() {
+  const p = state.profile;
+  document.getElementById("profHeight").value = p.height;
+  document.getElementById("profAge").value = p.age;
+  document.getElementById("profSex").value = p.sex;
+  document.getElementById("profActivity").value = p.activity;
+  document.getElementById("profGoal").value = p.goal;
+
+  const b = ensureMonthData(getMonthKey()).body;
+  document.getElementById("mWeight").value = b.weight || "";
+  document.getElementById("mFat").value = b.fat || "";
+  document.getElementById("mMuscle").value = b.muscle || "";
+  document.getElementById("mCalories").value = b.calories || "";
+
+  updateCalorieCalculator();
+}
+
+function saveProfile() {
+  state.profile = {
+    height: Number(document.getElementById("profHeight").value) || 178,
+    age: Number(document.getElementById("profAge").value) || 28,
+    sex: document.getElementById("profSex").value,
+    activity: Number(document.getElementById("profActivity").value) || 1.55,
+    goal: document.getElementById("profGoal").value
+  };
+  saveState();
+  updateCalorieCalculator();
+}
+
+function onBodyInput(autoEstimateMuscle) {
+  const b = ensureMonthData(getMonthKey()).body;
+  b.weight = document.getElementById("mWeight").value;
+  b.fat = document.getElementById("mFat").value;
+
+  if (autoEstimateMuscle && b.weight && b.fat) {
+    const lbm = Number(b.weight) * (1 - Number(b.fat) / 100);
+    const estSmm = (lbm * 0.56).toFixed(1);
+    b.muscle = estSmm;
+    document.getElementById("mMuscle").value = estSmm;
+  } else {
+    b.muscle = document.getElementById("mMuscle").value;
+  }
+
+  b.calories = document.getElementById("mCalories").value;
+  saveState();
+  updateCalorieCalculator();
+}
+
+function updateCalorieCalculator() {
+  const p = state.profile;
+  const b = ensureMonthData(getMonthKey()).body;
+  const weight = Number(b.weight) || 76;
+  const fat = Number(b.fat);
+
+  let bmr;
+  if (fat > 0 && fat < 60) {
+    const lbm = weight * (1 - fat / 100);
+    bmr = 370 + 21.6 * lbm;
+  } else {
+    bmr = 10 * weight + 6.25 * p.height - 5 * p.age + (p.sex === "male" ? 5 : -161);
+  }
+
+  let tdee = bmr * p.activity;
+  if (p.goal === "cut") tdee *= 0.85;
+  if (p.goal === "bulk") tdee *= 1.10;
+  const rec = Math.round(tdee);
+
+  document.getElementById("calcKcalDisplay").textContent = `${rec} kcal/día`;
+
+  const activeKcal = Number(b.calories) || rec;
+  const prot = Math.round(weight * 2);
+  const fats = Math.round(weight * 0.9);
+  const carbs = Math.max(0, Math.round((activeKcal - (prot * 4 + fats * 9)) / 4));
+
+  document.getElementById("macroKcal").textContent = `${activeKcal} kcal`;
+  document.getElementById("macroProt").textContent = `${prot} g`;
+  document.getElementById("macroFat").textContent = `${fats} g`;
+  document.getElementById("macroCarb").textContent = `${carbs} g`;
+}
+
+function applyRecommendedCalories() {
+  const text = document.getElementById("calcKcalDisplay").textContent;
+  const val = parseInt(text, 10);
+  if (!isNaN(val)) {
+    const b = ensureMonthData(getMonthKey()).body;
+    b.calories = String(val);
+    document.getElementById("mCalories").value = val;
+    saveState();
+    updateCalorieCalculator();
+  }
+}
+
+function copyPrevMonthBody() {
+  const prevDate = new Date(currentDate.getFullYear(), currentDate.getMonth() - 1, 1);
+  const prev = state.months[getMonthKey(prevDate)]?.body;
+  if (!prev || (!prev.weight && !prev.fat)) {
+    alert("No hay datos registrados en el mes anterior.");
+    return;
+  }
+  ensureMonthData(getMonthKey()).body = JSON.parse(JSON.stringify(prev));
+  saveState();
+  renderBodyForm();
+}
+
+function drawMuscleChart(muscleSets) {
+  const canvas = document.getElementById("muscleChart");
+  if (!canvas) return;
+  const dpr = window.devicePixelRatio || 1;
+  const rect = canvas.getBoundingClientRect();
+  const w = rect.width || (canvas.parentElement ? canvas.parentElement.clientWidth - 32 : 420);
+  const h = 230;
+  canvas.width = Math.max(100, w) * dpr;
+  canvas.height = h * dpr;
+  const ctx = canvas.getContext("2d");
+  ctx.scale(dpr, dpr);
+  ctx.clearRect(0, 0, w, h);
+
+  const entries = Object.entries(muscleSets).sort((a, b) => b[1] - a[1]);
+  if (!entries.length) {
+    ctx.fillStyle = "#94a3b8";
+    ctx.font = "13px sans-serif";
+    ctx.fillText("Marca ejercicios como completados para ver la distribución.", 16, 115);
+    return;
+  }
+
+  const maxVal = Math.max(...entries.map(e => e[1]), 1);
+  const barH = Math.min(24, (h - 24) / entries.length - 6);
+  entries.forEach(([muscle, val], i) => {
+    const y = 14 + i * (barH + 8);
+    const barW = ((w - 150) * val) / maxVal;
+    ctx.fillStyle = "#cbd5e1";
+    ctx.font = "12px sans-serif";
+    ctx.fillText(muscle, 8, y + barH * 0.72);
+
+    const grad = ctx.createLinearGradient(105, 0, 105 + barW, 0);
+    grad.addColorStop(0, "#0ea5e9");
+    grad.addColorStop(1, "#10b981");
+    ctx.fillStyle = grad;
+    ctx.fillRect(105, y, Math.max(6, barW), barH);
+
+    ctx.fillStyle = "#f8fafc";
+    ctx.fillText(`${val} s`, 112 + barW, y + barH * 0.72);
+  });
+}
+
+function drawBodyChart() {
+  const canvas = document.getElementById("bodyChart");
+  if (!canvas) return;
+  const dpr = window.devicePixelRatio || 1;
+  const rect = canvas.getBoundingClientRect();
+  const w = rect.width || (canvas.parentElement ? canvas.parentElement.clientWidth - 32 : 420);
+  const h = 230;
+  canvas.width = Math.max(100, w) * dpr;
+  canvas.height = h * dpr;
+  const ctx = canvas.getContext("2d");
+  ctx.scale(dpr, dpr);
+  ctx.clearRect(0, 0, w, h);
+
+  const keys = Object.keys(state.months).sort().filter(k => {
+    const b = state.months[k]?.body;
+    return b && (b.weight || b.muscle || b.fat);
+  });
+
+  if (keys.length < 1) {
+    ctx.fillStyle = "#94a3b8";
+    ctx.font = "13px sans-serif";
+    ctx.fillText("Registra medidas mensuales en Composición & Nutrición.", 16, 115);
+    return;
+  }
+
+  const padL = 36, padR = 20, padT = 28, padB = 30;
+  const plotW = w - padL - padR;
+  const plotH = h - padT - padB;
+
+  const vals = [];
+  keys.forEach(k => {
+    const b = state.months[k].body;
+    if (b.weight) vals.push(Number(b.weight));
+    if (b.muscle) vals.push(Number(b.muscle));
+    if (b.fat) vals.push(Number(b.fat));
+  });
+  const minV = Math.floor(Math.min(...vals) - 3);
+  const maxV = Math.ceil(Math.max(...vals) + 3);
+
+  const series = [
+    { key: "weight", color: "#38bdf8", label: "Peso (kg)" },
+    { key: "muscle", color: "#34d399", label: "Músculo (kg)" },
+    { key: "fat", color: "#f472b6", label: "% Grasa" }
+  ];
+
+  let lx = padL;
+  series.forEach(s => {
+    ctx.fillStyle = s.color;
+    ctx.fillRect(lx, 8, 10, 10);
+    ctx.fillStyle = "#cbd5e1";
+    ctx.font = "11px sans-serif";
+    ctx.fillText(s.label, lx + 14, 17);
+    lx += 95;
+  });
+
+  series.forEach(s => {
+    ctx.strokeStyle = s.color;
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    let started = false;
+    keys.forEach((k, idx) => {
+      const v = Number(state.months[k].body[s.key]);
+      if (!v) return;
+      const x = padL + (keys.length === 1 ? plotW / 2 : (idx / (keys.length - 1)) * plotW);
+      const y = padT + plotH - ((v - minV) / (maxV - minV || 1)) * plotH;
+      if (!started) { ctx.moveTo(x, y); started = true; }
+      else ctx.lineTo(x, y);
+    });
+    ctx.stroke();
+
+    keys.forEach((k, idx) => {
+      const v = Number(state.months[k].body[s.key]);
+      if (!v) return;
+      const x = padL + (keys.length === 1 ? plotW / 2 : (idx / (keys.length - 1)) * plotW);
+      const y = padT + plotH - ((v - minV) / (maxV - minV || 1)) * plotH;
+      ctx.fillStyle = s.color;
+      ctx.beginPath();
+      ctx.arc(x, y, 3.5, 0, Math.PI * 2);
+      ctx.fill();
+    });
+  });
+
+  keys.forEach((k, idx) => {
+    const x = padL + (keys.length === 1 ? plotW / 2 : (idx / (keys.length - 1)) * plotW);
+    ctx.fillStyle = "#94a3b8";
+    ctx.font = "11px sans-serif";
+    ctx.fillText(k.slice(2), x - 14, h - 10);
+  });
+}
+
+function renderTopExercises(exStats) {
+  const tbody = document.getElementById("topExercisesBody");
+  const sorted = Object.entries(exStats).sort((a, b) => b[1].max - a[1].max).slice(0, 6);
+  if (!sorted.length) {
+    tbody.innerHTML = `<tr><td colspan="4" style="color:var(--muted);">Aún no hay ejercicios completados este mes.</td></tr>`;
+    return;
+  }
+  tbody.innerHTML = sorted.map(([name, st]) => `
+    <tr>
+      <td>${name}</td>
+      <td><span class="muscle-tag">${st.muscle}</span></td>
+      <td><strong>${st.max} kg</strong></td>
+      <td>${st.vol.toLocaleString("es-ES")} kg</td>
+    </tr>
+  `).join("");
+}
+
+function exportJSON() {
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `rutina-chico-4d-backup-${getMonthKey()}.json`;
+  a.click();
+}
+
+function importJSON(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    try {
+      const parsed = JSON.parse(ev.target.result);
+      if (parsed && parsed.months) {
+        state = parsed;
+        saveState();
+        renderAll();
+        alert("Datos importados correctamente.");
       }
-
-      const dpr = window.devicePixelRatio || 1;
-      const rect = canvas.parentElement.getBoundingClientRect();
-      const width = Math.max(280, rect.width);
-      const height = Math.max(210, rect.height);
-      canvas.width = width * dpr;
-      canvas.height = height * dpr;
-
-      const ctx = canvas.getContext('2d');
-      ctx.scale(dpr, dpr);
-      ctx.clearRect(0, 0, width, height);
-
-      if (visibleSeries.length === 0) {
-        ctx.fillStyle = '#64748b';
-        ctx.font = '600 12px -apple-system, BlinkMacSystemFont, sans-serif';
-        ctx.textAlign = 'center';
-        ctx.fillText('Registra tu peso, % grasa y músculo para ver la curva de evolución', width / 2, height / 2);
-        return;
-      }
-
-      // Leyenda superior
-      const legends = [
-        { label: 'Peso (kg)', color: '#38bdf8' },
-        { label: 'Músculo (kg)', color: '#10b981' },
-        { label: 'Grasa (%)', color: '#f59e0b' },
-      ];
-      let lx = 14;
-      ctx.font = '700 10.5px -apple-system, BlinkMacSystemFont, sans-serif';
-      ctx.textAlign = 'left';
-      legends.forEach((leg) => {
-        ctx.fillStyle = leg.color;
-        ctx.beginPath();
-        ctx.arc(lx + 4, 12, 4, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = '#cbd5e1';
-        ctx.fillText(leg.label, lx + 12, 15);
-        lx += ctx.measureText(leg.label).width + 26;
-      });
-
-      const padLeft = 34;
-      const padRight = 24;
-      const padTop = 32;
-      const padBottom = 28;
-      const usableW = width - padLeft - padRight;
-      const usableH = height - padTop - padBottom;
-
-      const numericVals = [];
-      visibleSeries.forEach((s) => {
-        if (s.weight !== null) numericVals.push(s.weight);
-        if (s.muscle !== null) numericVals.push(s.muscle);
-        if (s.bodyFat !== null) numericVals.push(s.bodyFat);
-      });
-
-      const minVal = Math.max(0, Math.floor(Math.min(...numericVals) - 5));
-      const maxVal = Math.ceil(Math.max(...numericVals) + 5);
-      const span = Math.max(10, maxVal - minVal);
-
-      // Líneas horizontales guía
-      ctx.strokeStyle = '#1e293b';
-      ctx.lineWidth = 1;
-      for (let i = 0; i <= 3; i++) {
-        const y = padTop + (usableH / 3) * i;
-        ctx.beginPath();
-        ctx.moveTo(padLeft, y);
-        ctx.lineTo(width - padRight, y);
-        ctx.stroke();
-
-        const tickVal = Math.round(maxVal - (span / 3) * i);
-        ctx.fillStyle = '#64748b';
-        ctx.font = '600 10px -apple-system, BlinkMacSystemFont, sans-serif';
-        ctx.textAlign = 'right';
-        ctx.fillText(String(tickVal), padLeft - 6, y + 3);
-      }
-
-      const getX = (idx) => {
-        if (visibleSeries.length === 1) return padLeft + usableW / 2;
-        return padLeft + (idx / (visibleSeries.length - 1)) * usableW;
-      };
-      const getY = (val) => padTop + usableH - ((val - minVal) / span) * usableH;
-
-      const drawMetricCurve = (propName, color) => {
-        const pts = visibleSeries
-          .map((s, idx) => (s[propName] !== null ? { x: getX(idx), y: getY(s[propName]), val: s[propName] } : null))
-          .filter(Boolean);
-
-        if (pts.length === 0) return;
-
-        if (pts.length > 1) {
-          ctx.strokeStyle = color;
-          ctx.lineWidth = 2.5;
-          ctx.beginPath();
-          pts.forEach((p, i) => {
-            if (i === 0) ctx.moveTo(p.x, p.y);
-            else ctx.lineTo(p.x, p.y);
-          });
-          ctx.stroke();
-        }
-
-        pts.forEach((p) => {
-          ctx.fillStyle = '#090d16';
-          ctx.beginPath();
-          ctx.arc(p.x, p.y, 4.5, 0, Math.PI * 2);
-          ctx.fill();
-
-          ctx.fillStyle = color;
-          ctx.beginPath();
-          ctx.arc(p.x, p.y, 3.2, 0, Math.PI * 2);
-          ctx.fill();
-
-          ctx.fillStyle = color;
-          ctx.font = '700 10px -apple-system, BlinkMacSystemFont, sans-serif';
-          ctx.textAlign = 'center';
-          ctx.fillText(String(p.val), p.x, p.y - 8);
-        });
-      };
-
-      drawMetricCurve('weight', '#38bdf8');
-      drawMetricCurve('muscle', '#10b981');
-      drawMetricCurve('bodyFat', '#f59e0b');
-
-      // Etiquetas de meses en eje X
-      visibleSeries.forEach((s, idx) => {
-        const x = getX(idx);
-        ctx.fillStyle = s.key === state.activeMonthKey ? '#f8fafc' : '#94a3b8';
-        ctx.font = s.key === state.activeMonthKey
-          ? '800 10.5px -apple-system, BlinkMacSystemFont, sans-serif'
-          : '600 10.5px -apple-system, BlinkMacSystemFont, sans-serif';
-        ctx.textAlign = 'center';
-        ctx.fillText(s.label, x, height - 10);
-      });
+    } catch (err) {
+      alert("El archivo JSON no es válido.");
     }
+  };
+  reader.readAsText(file);
+}
 
-    function renderTopExercises(analytics) {
-// ... existing code ... -->
-    /**
-     * =========================================================================
-     * RENDERIZADO DE COMPOSICIÓN CORPORAL & NUTRICIÓN MENSUAL
-     * =========================================================================
-     */
-    function renderBodyView() {
-      const mData = getActiveMonthData();
-      const body = mData.body;
-      const profile = state.profile;
-      const monthTitle = document.getElementById('currentMonthLabel').textContent;
+function resetAll() {
+  if (confirm("¿Seguro que quieres borrar todos los datos y volver a los valores por defecto?")) {
+    removeRawStore();
+    state = getDefaultState();
+    renderAll();
+  }
+}
 
-      document.getElementById('bodyActiveMonthBadge').textContent = monthTitle;
-      document.getElementById('bodyMonthFormTitle').textContent = `2. Registro Mensual — ${monthTitle}`;
+window.changeMonth = changeMonth;
+window.switchTab = switchTab;
+window.selectWeek = selectWeek;
+window.copyPreviousWeek = copyPreviousWeek;
+window.addDaySlot = addDaySlot;
+window.removeDaySlot = removeDaySlot;
+window.onSlotMuscleChange = onSlotMuscleChange;
+window.updateSlot = updateSlot;
+window.exportJSON = exportJSON;
+window.importJSON = importJSON;
+window.resetAll = resetAll;
+window.saveProfile = saveProfile;
+window.onBodyInput = onBodyInput;
+window.applyRecommendedCalories = applyRecommendedCalories;
+window.copyPrevMonthBody = copyPrevMonthBody;
+window.openDayModal = openDayModal;
+window.closeModal = closeModal;
+window.saveDayModal = saveDayModal;
+window.addExercise = addExercise;
+window.deleteExercise = deleteExercise;
 
-      document.getElementById('profileHeight').value = profile.heightCm ?? '';
-      document.getElementById('profileAge').value = profile.age ?? '';
-      document.getElementById('profileSex').value = profile.sex || 'male';
-      document.getElementById('profileActivity').value = String(profile.activityFactor || 1.55);
-      document.getElementById('profileGoal').value = profile.goal || 'recomp';
-
-      document.getElementById('monthWeightInput').value = body.weightKg ?? '';
-      document.getElementById('monthBodyFatInput').value = body.bodyFatPct ?? '';
-
-      const computed = computeBodyAndNutrition(state.activeMonthKey);
-      document.getElementById('monthMuscleKgInput').value =
-        body.muscleKg !== null && body.muscleKg !== undefined
-          ? body.muscleKg
-          : (computed.muscle ?? '');
-
-      document.getElementById('monthCustomCaloriesInput').value = body.customCalories ?? '';
-      document.getElementById('monthBodyNotesInput').value = body.notes ?? '';
-
-      updateBodyCalculatedDisplays();
-    }
-
-    function updateBodyCalculatedDisplays() {
-      const computed = computeBodyAndNutrition(state.activeMonthKey);
-      const recDisplay = document.getElementById('recommendedCaloriesDisplay');
-      const macrosGrid = document.getElementById('macrosBreakdownGrid');
-
-      if (recDisplay) {
-        recDisplay.textContent = computed.recommendedCalories
-          ? `${computed.recommendedCalories.toLocaleString('es-ES')} kcal / día`
-          : 'Introduce tu peso para calcular';
-      }
-
-      if (macrosGrid) {
-        if (!computed.macros) {
-          macrosGrid.innerHTML = `
-            <div class="macro-box"><div style="font-size:0.72rem; color:var(--text-muted);">Proteína</div><strong>-- g</strong></div>
-            <div class="macro-box"><div style="font-size:0.72rem; color:var(--text-muted);">Carbos</div><strong>-- g</strong></div>
-            <div class="macro-box"><div style="font-size:0.72rem; color:var(--text-muted);">Grasas</div><strong>-- g</strong></div>
-          `;
-        } else {
-          macrosGrid.innerHTML = `
-            <div class="macro-box">
-              <div style="font-size:0.72rem; color:var(--text-muted);">Proteína (~2g/kg)</div>
-              <strong style="font-size:1.05rem; color:#6ee7b7;">${computed.macros.proteinG} g</strong>
-            </div>
-            <div class="macro-box">
-              <div style="font-size:0.72rem; color:var(--text-muted);">Carbohidratos</div>
-              <strong style="font-size:1.05rem; color:var(--accent);">${computed.macros.carbsG} g</strong>
-            </div>
-            <div class="macro-box">
-              <div style="font-size:0.72rem; color:var(--text-muted);">Grasas saludables</div>
-              <strong style="font-size:1.05rem; color:#fcd34d;">${computed.macros.fatG} g</strong>
-            </div>
-          `;
-        }
-      }
-    }
-
-    function setupBodyViewEvents() {
-      const saveProfileField = (field, parser = (v) => v) => (e) => {
-        state.profile[field] = parser(e.target.value);
-        saveState();
-        updateBodyCalculatedDisplays();
-      };
-
-      document.getElementById('profileHeight').addEventListener('input', saveProfileField('heightCm', (v) => (v ? Number(v) : null)));
-      document.getElementById('profileAge').addEventListener('input', saveProfileField('age', (v) => (v ? Number(v) : null)));
-      document.getElementById('profileSex').addEventListener('change', saveProfileField('sex'));
-      document.getElementById('profileActivity').addEventListener('change', saveProfileField('activityFactor', Number));
-      document.getElementById('profileGoal').addEventListener('change', saveProfileField('goal'));
-
-      document.getElementById('monthWeightInput').addEventListener('input', (e) => {
-        const body = getActiveMonthData().body;
-        body.weightKg = e.target.value ? Number(e.target.value) : null;
-        if (!body.muscleManual && body.weightKg && body.bodyFatPct) {
-          body.muscleKg = Math.round(body.weightKg * (1 - body.bodyFatPct / 100) * 10) / 10;
-          document.getElementById('monthMuscleKgInput').value = body.muscleKg;
-        }
-        saveState();
-        updateBodyCalculatedDisplays();
-      });
-
-      document.getElementById('monthBodyFatInput').addEventListener('input', (e) => {
-        const body = getActiveMonthData().body;
-        body.bodyFatPct = e.target.value ? Number(e.target.value) : null;
-        if (!body.muscleManual && body.weightKg && body.bodyFatPct) {
-          body.muscleKg = Math.round(body.weightKg * (1 - body.bodyFatPct / 100) * 10) / 10;
-          document.getElementById('monthMuscleKgInput').value = body.muscleKg;
-        }
-        saveState();
-        updateBodyCalculatedDisplays();
-      });
-
-      document.getElementById('monthMuscleKgInput').addEventListener('input', (e) => {
-        const body = getActiveMonthData().body;
-        const val = e.target.value ? Number(e.target.value) : null;
-        body.muscleKg = val;
-        body.muscleManual = val !== null;
-        saveState();
-        updateBodyCalculatedDisplays();
-      });
-
-      document.getElementById('monthCustomCaloriesInput').addEventListener('input', (e) => {
-        const body = getActiveMonthData().body;
-        body.customCalories = e.target.value ? Number(e.target.value) : null;
-        saveState();
-        updateBodyCalculatedDisplays();
-      });
-
-      document.getElementById('monthBodyNotesInput').addEventListener('input', (e) => {
-        getActiveMonthData().body.notes = e.target.value;
-        saveState();
-      });
-
-      document.getElementById('btnApplyRecommendedKcal').addEventListener('click', () => {
-        const computed = computeBodyAndNutrition(state.activeMonthKey);
-        if (!computed.recommendedCalories) {
-          showBanner('Introduce primero tu peso corporal para calcular las calorías.', 'error');
-          return;
-        }
-        getActiveMonthData().body.customCalories = computed.recommendedCalories;
-        document.getElementById('monthCustomCaloriesInput').value = computed.recommendedCalories;
-        saveState();
-        updateBodyCalculatedDisplays();
-        showBanner(`Calorías objetivo fijadas en ${computed.recommendedCalories} kcal/día.`, 'success');
-      });
-
-      document.getElementById('btnCopyPrevMonthBody').addEventListener('click', () => {
-        const prevKey = getPreviousMonthKey(state.activeMonthKey);
-        const prevBody = state.months[prevKey]?.body;
-        if (!prevBody || (!prevBody.weightKg && !prevBody.bodyFatPct && !prevBody.muscleKg)) {
-          showBanner('No hay datos registrados en el mes anterior.', 'info');
-          return;
-        }
-        getActiveMonthData().body = JSON.parse(JSON.stringify(prevBody));
-        saveState();
-        renderBodyView();
-        showBanner('Medidas copiadas desde el mes anterior.', 'success');
-      });
-    }
-
-    /**
-     * =========================================================================
-     * RENDERIZADO DE LA BIBLIOTECA DE EJERCICIOS
-     * =========================================================================
-     */
-// ... existing code ... -->
-    function switchMainTab(tabName) {
-      state.activeMainTab = tabName;
-      saveState();
-
-      document.querySelectorAll('[data-main-tab]').forEach((btn) => {
-        btn.classList.toggle('active', btn.getAttribute('data-main-tab') === tabName);
-      });
-
-      document.getElementById('view-dashboard').classList.toggle('hidden-view', tabName !== 'dashboard');
-      document.getElementById('view-planner').classList.toggle('hidden-view', tabName !== 'planner');
-      document.getElementById('view-body').classList.toggle('hidden-view', tabName !== 'body');
-      document.getElementById('view-library').classList.toggle('hidden-view', tabName !== 'library');
-
-      renderActiveView();
-    }
-
-    function renderActiveView() {
-      if (state.activeMainTab === 'dashboard') {
-        renderDashboard();
-      } else if (state.activeMainTab === 'planner') {
-        renderPlanner();
-      } else if (state.activeMainTab === 'body') {
-        renderBodyView();
-      } else {
-        renderLibrary();
-      }
-    }
-
-    /**
-     * Carga entrenamientos y evolución biométrica de ejemplo en los últimos meses y el mes activo.
-     */
-    function loadSampleMonthlyData() {
-      openConfirmModal({
-        title: 'Cargar datos de ejemplo en este mes',
-        message: `Se rellenarán entrenamientos completados y evolución física (peso, % grasa, kg de músculo y calorías) en ${document.getElementById('currentMonthLabel').textContent} y los 2 meses previos para que veas el Dashboard completo. ¿Continuar?`,
-        acceptText: 'Cargar ejemplo',
-        onAccept: () => {
-          const mData = getActiveMonthData();
-          const { year, monthIndex } = parseMonthKey(state.activeMonthKey);
-          const daysInMonth = new Date(year, monthIndex + 1, 0).getDate();
-
-          // Perfil base de ejemplo
-          state.profile = {
-            heightCm: 178,
-            age: 29,
-            sex: 'male',
-            activityFactor: 1.55,
-            goal: 'recomp',
-          };
-
-          // Evolución corporal de 3 meses (M-2, M-1 y mes actual)
-          const mMinus2 = formatMonthKey(year, monthIndex - 2);
-          const mMinus1 = formatMonthKey(year, monthIndex - 1);
-          ensureMonthExists(state, mMinus2);
-          ensureMonthExists(state, mMinus1);
-
-          state.months[mMinus2].body = {
-            weightKg: 80.2,
-            bodyFatPct: 16.5,
-            muscleKg: 63.4,
-            muscleManual: true,
-            customCalories: 2650,
-            notes: 'Inicio de bloque de recomposición.',
-          };
-          state.months[mMinus1].body = {
-            weightKg: 79.4,
-            bodyFatPct: 15.2,
-            muscleKg: 64.1,
-            muscleManual: true,
-            customCalories: 2600,
-            notes: 'Bajando grasa manteniendo fuerza.',
-          };
-          mData.body = {
-            weightKg: 78.9,
-            bodyFatPct: 14.1,
-            muscleKg: 64.8,
-            muscleManual: true,
-            customCalories: 2620,
-            notes: 'Mejor punto físico y récords en empujes.',
-          };
-
-          // Aplicar progresión +2.5kg por semana en los slots
-          for (let w = 2; w <= 4; w++) {
-// ... existing code ... -->
-          saveState();
-          switchMainTab('dashboard');
-          showBanner('¡Datos de ejemplo y evolución corporal cargados! Explora el Dashboard.', 'success');
-        },
-      });
-    }
-
-    function initApp() {
-      updateMonthHeaderLabel();
-      setupCalendarModalEvents();
-      setupBodyViewEvents();
-
-      document.querySelectorAll('[data-main-tab]').forEach((btn) => {
-        btn.addEventListener('click', () => switchMainTab(btn.getAttribute('data-main-tab')));
-      });
-
-      document.getElementById('btnDashEditBody').addEventListener('click', () => switchMainTab('body'));
-      document.getElementById('btnPrevMonth').addEventListener('click', () => changeMonth(-1));
-      document.getElementById('btnNextMonth').addEventListener('click', () => changeMonth(1));
-      document.getElementById('btnCopyPrevWeek').addEventListener('click', copyPreviousWeekToCurrent);
-      document.getElementById('btnSeedDemo').addEventListener('click', loadSampleMonthlyData);
-// ... existing code ... -->
-      // Redibujar gráficos de Canvas al redimensionar pantalla
-      window.addEventListener('resize', () => {
-        if (state.activeMainTab === 'dashboard') {
-          const analytics = computeMonthlyAnalytics(state.activeMonthKey);
-          renderMuscleBarChart(analytics);
-          renderWeeklyProgressChart(analytics);
-          renderBodyEvolutionChart();
-        }
-      });
-
-      switchMainTab(state.activeMainTab);
-    }
-
-    document.addEventListener('DOMContentLoaded', initApp);
-  </script>
+renderAll();
+</script>
 </body>
 </html>
