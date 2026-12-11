@@ -328,6 +328,38 @@
     color: var(--muted);
     font-weight: 600;
   }
+  .autofill-hint {
+    font-size: 0.7rem;
+    color: #34d399;
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .coach-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 16px;
+    margin-bottom: 18px;
+  }
+  .coach-alert {
+    background: var(--card-2);
+    border-left: 4px solid var(--accent);
+    border-radius: 8px;
+    padding: 12px 14px;
+    margin-bottom: 10px;
+  }
+  .coach-alert.warn { border-left-color: #f59e0b; }
+  .coach-alert.good { border-left-color: #10b981; }
+  .coach-alert strong { display: block; margin-bottom: 4px; font-size: 0.92rem; }
+  .coach-alert p { margin: 0; font-size: 0.83rem; color: var(--muted); }
+  .slot-metrics.cardio-mode {
+    grid-template-columns: 1fr auto;
+  }
+  .slot-metrics.core-mode {
+    grid-template-columns: 1fr 1fr 1fr auto;
+  }
   .routine-grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
@@ -535,6 +567,7 @@ window.addEventListener("error", function(ev) {
   <button class="tab-btn" data-tab="rutina" onclick="switchTab('rutina')">Rutina Semanal (S1–S4)</button>
   <button class="tab-btn" data-tab="ejercicios" onclick="switchTab('ejercicios')">Biblioteca de Ejercicios</button>
   <button class="tab-btn" data-tab="cuerpo" onclick="switchTab('cuerpo')">Composición & Nutrición</button>
+  <button class="tab-btn" data-tab="coach" onclick="switchTab('coach')">Coach & Valoración</button>
 </div>
 
 <div class="container">
@@ -620,13 +653,13 @@ window.addEventListener("error", function(ev) {
       </div>
 
       <div class="card">
-        <h3>Top Ejercicios por Carga Máxima del Mes</h3>
+        <h3>Récord Máximo por Grupo Muscular (Mes)</h3>
         <table class="table-clean">
           <thead>
             <tr>
-              <th>Ejercicio</th>
-              <th>Grupo</th>
-              <th>Máx (kg)</th>
+              <th>Grupo Muscular</th>
+              <th>Ejercicio Más Fuerte</th>
+              <th>Máx / Marca</th>
               <th>Volumen</th>
             </tr>
           </thead>
@@ -773,6 +806,77 @@ window.addEventListener("error", function(ev) {
           Al introducir peso y % de grasa, se estima automáticamente la masa muscular esquelética como referencia, pero puedes sobrescribir el dato exacto de tu báscula de bioimpedancia o antropometría.
         </p>
       </div>
+    </div>  </section>
+
+  <!-- TAB: COACH & VALORACION -->
+  <section id="tab-coach" class="hidden">
+    <div class="card" style="margin-bottom:18px;">
+      <h3>
+        <span>Valoración Automática del Mes & Detección de Carencias</span>
+        <span class="badge-save" id="coachPhaseBadge">Análisis en vivo</span>
+      </h3>
+      <p style="font-size:0.84rem; color:var(--muted); margin-top:0;">
+        Analiza tanto lo que ya has completado como lo que tienes planificado en tus 4 semanas y calendario del mes activo.
+      </p>
+      <div class="coach-grid" id="coachSummaryCards"></div>
+      <div id="coachDiagnostics"></div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <h3>Planificación de Carga / Descarga & Full Body</h3>
+        <div class="form-grid" style="margin-bottom:12px;">
+          <div class="field">
+            <label>Esquema de Ciclo Carga / Descarga</label>
+            <select id="coachCycleLength" onchange="saveCoachSettings()">
+              <option value="6">Ciclo 6 semanas (5 carga + 1 descarga · ej. S2 Mes 2)</option>
+              <option value="4">Ciclo 4 semanas (3 carga + 1 descarga · S4 cada mes)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Mes de inicio del ciclo</label>
+            <input type="text" id="coachCycleStartMonth" placeholder="Ej: 2026-12" oninput="saveCoachSettings()" />
+          </div>
+          <div class="field">
+            <label>Fase Manual (si quieres forzar)</label>
+            <select id="coachPhaseSelect" onchange="saveCoachSettings()">
+              <option value="auto">Automática según el ciclo y tus datos</option>
+              <option value="hipertrofia">Hipertrofia / Construcción Muscular</option>
+              <option value="carga">Semana/Mes de Carga Progresiva (+peso/reps)</option>
+              <option value="descarga">Descarga (Deload: -1 serie / -10-15% peso)</option>
+              <option value="definicion">Definición / Mantenimiento de fuerza</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Días reales disponibles / semana</label>
+            <select id="coachDaysPerWeek" onchange="saveCoachSettings()">
+              <option value="4">4 días/semana (estructura completa)</option>
+              <option value="3">3 días/semana (conviene 1 Full Body)</option>
+              <option value="2">2 días/semana (Full Body x2)</option>
+            </select>
+          </div>
+        </div>
+        <label style="display:flex; align-items:center; gap:8px; margin-bottom:12px; font-size:0.84rem; cursor:pointer;">
+          <input type="checkbox" id="coachSmartAutofill" onchange="saveCoachSettings()" style="width:16px; height:16px; accent-color:var(--green);" />
+          <span>Sugerir progresión lógica al precargar ejercicios (sube reps primero en aislamiento/hombro; sube kg con lógica según ejercicio y descarga)</span>
+        </label>
+        <div id="coachScheduleAdvice"></div>
+      </div>
+
+      <div class="card">
+        <h3>Checklist & Notas del Entrenador para Exportar</h3>
+        <p style="font-size:0.82rem; color:var(--muted); margin-top:0;">
+          Cuando exportes tu JSON y me lo pases, aquí queda guardado tu contexto de fase, molestias o prioridades para que pueda revisarte el mes con precisión:
+        </p>
+        <div class="field" style="margin-bottom:10px;">
+          <label>Prioridad muscular del mes</label>
+          <input type="text" id="coachPriorityInput" placeholder="Ej: Pierna y antebrazo, subir jalón al pecho..." oninput="saveCoachSettings()" />
+        </div>
+        <div class="field">
+          <label>Notas de sensaciones / fatiga / carga-descarga</label>
+          <textarea id="coachNotesInput" rows="4" style="width:100%; background:#131620; color:var(--text); border:1px solid var(--border); border-radius:8px; padding:8px; font-family:inherit; font-size:0.85rem;" placeholder="Ej: En semana 3 noté fatiga en hombro, semana 4 hago descarga..." oninput="saveCoachSettings()"></textarea>
+        </div>
+      </div>
     </div>
   </section>
 </div>
@@ -880,11 +984,29 @@ const DEFAULT_EXERCISES = {
     "Curl inclinado con mancuernas",
     "Curl en polea baja"
   ],
+  "Antebrazo": [
+    "Curl de muñeca con barra",
+    "Curl de muñeca inverso con barra",
+    "Curl martillo cruzado / pinza",
+    "Paseo del granjero (Farmer's walk)",
+    "Suspensión en barra (Dead hang)"
+  ],
   "Core": [
-    "Crunch en polea alta",
     "Plancha abdominal",
-    "Elevaciones de piernas colgada",
-    "Dead bug"
+    "Plancha lateral",
+    "Crunch en polea alta",
+    "Elevaciones de piernas colgado",
+    "Dead bug",
+    "Rueda abdominal (Ab wheel)"
+  ],
+  "Cardio": [
+    "Cinta inclinada (caminar rápido)",
+    "Correr / Cinta",
+    "Bicicleta estática / Spinning",
+    "Elíptica",
+    "Remo ergómetro",
+    "Escaladora (Stairmaster)",
+    "Comba"
   ]
 };
 
@@ -956,7 +1078,11 @@ function normalizeImportedState(parsed) {
             sets: (s && s.sets !== undefined && s.sets !== null && s.sets !== 0 && s.sets !== "0") ? String(s.sets) : "",
             reps: (s && s.reps !== undefined && s.reps !== null && s.reps !== 0 && s.reps !== "0") ? String(s.reps) : "",
             weight: (s && s.weight !== undefined && s.weight !== null && s.weight !== 0 && s.weight !== "0") ? String(s.weight) : "",
-            done: Boolean(s && s.done)
+            seconds: (s && s.seconds !== undefined && s.seconds !== null && s.seconds !== 0 && s.seconds !== "0") ? String(s.seconds) : "",
+            rest: (s && s.rest !== undefined && s.rest !== null && s.rest !== 0 && s.rest !== "0") ? String(s.rest) : "",
+            minutes: (s && s.minutes !== undefined && s.minutes !== null && s.minutes !== 0 && s.minutes !== "0") ? String(s.minutes) : "",
+            done: Boolean(s && s.done),
+            autofilledFrom: (s && s.autofilledFrom) ? String(s.autofilledFrom) : ""
           }));
         });
       }
@@ -971,6 +1097,8 @@ function normalizeImportedState(parsed) {
     exercises: mergedExercises,
     profile: Object.assign({ height: 178, age: 28, sex: "male", activity: 1.55, goal: "recomp" }, (parsed && parsed.profile) || {}),
     months: normalizedMonths
+ ,
+    coach: Object.assign({ phase: "hipertrofia", daysPerWeek: "4", priority: "", notes: "" }, (parsed && parsed.coach) || {})
   };
 }
 
@@ -1027,14 +1155,229 @@ function getFirstExerciseForMuscle(muscle) {
 
 function createEmptySlot() {
   const muscle = getFirstMuscle();
+  const exercise = getFirstExerciseForMuscle(muscle);
   return {
     muscle,
-    exercise: getFirstExerciseForMuscle(muscle),
+    exercise,
     sets: "",
     reps: "",
     weight: "",
-    done: false
+    seconds: "",
+    rest: "",
+    minutes: "",
+    done: false,
+    autofilledFrom: ""
   };
+}
+
+function getLastExerciseRecord(exerciseName, excludeMonthKey, excludeWeek, excludeDayId, excludeIdx) {
+  if (!exerciseName) return null;
+  const monthKeys = Object.keys(state.months || {}).sort();
+  let best = null;
+  monthKeys.forEach(mKey => {
+    const mVal = state.months[mKey];
+    if (!mVal || !mVal.weeks) return;
+    for (let w = 1; w <= 4; w++) {
+      DAYS_LIST.forEach(d => {
+        const slots = (mVal.weeks[w] && mVal.weeks[w][d.id]) || [];
+        slots.forEach((s, idx) => {
+          if (mKey === excludeMonthKey && w === excludeWeek && d.id === excludeDayId && idx === excludeIdx) return;
+          if (!s || s.exercise !== exerciseName) return;
+          const hasData = (s.sets !== "" && s.sets !== undefined) ||
+                          (s.reps !== "" && s.reps !== undefined) ||
+                          (s.weight !== "" && s.weight !== undefined) ||
+                          (s.seconds !== "" && s.seconds !== undefined) ||
+                          (s.minutes !== "" && s.minutes !== undefined);
+          if (!hasData) return;
+          // Prioritize completed entries or later chronological entries
+          const score = (s.done ? 1000000 : 0) + (parseInt(mKey.replace("-", ""), 10) || 0) * 10 + w;
+          if (!best || score >= best.score) {
+            best = {
+              score,
+              label: `${mKey} S${w} (${d.label})`,
+              sets: s.sets ?? "",
+              reps: s.reps ?? "",
+              weight: s.weight ?? "",
+              seconds: s.seconds ?? "",
+              rest: s.rest ?? "",
+              minutes: s.minutes ?? ""
+            };
+          }
+        });
+      });
+    }
+  });
+  return best;
+}
+
+
+function computeSmartProgression(slot, lastRecord, mKey, w) {
+  if (!lastRecord) return null;
+  const muscle = (slot.muscle || "").toLowerCase();
+  const ex = (slot.exercise || "").toLowerCase();
+  const coachCfg = state.coach || {};
+  const cycleLen = Number(coachCfg.cycleLength) || 6;
+  const startKey = (coachCfg.cycleStartMonth || "").trim() || getMonthKey();
+  const absWeek = getGlobalCycleWeek(startKey, mKey, w);
+  const posInCycle = ((absWeek - 1) % cycleLen) + 1;
+  const isDeloadWeek = (coachCfg.phase === "descarga") || (posInCycle === cycleLen);
+
+  if (muscle === "cardio") {
+    const mins = Number(lastRecord.minutes) || 0;
+    const nextMins = mins > 0 ? (isDeloadWeek ? Math.max(10, Math.round(mins * 0.8)) : mins + 2) : "";
+    return {
+      sets: lastRecord.sets ?? "",
+      reps: lastRecord.reps ?? "",
+      weight: lastRecord.weight ?? "",
+      seconds: lastRecord.seconds ?? "",
+      rest: lastRecord.rest ?? "",
+      minutes: nextMins ? String(nextMins) : "",
+      reason: isDeloadWeek
+        ? `Descarga (Sem ${absWeek}): cardio más suave (${nextMins || mins} min)`
+        : `Última vez: ${mins} min · sugerido ${nextMins || mins} min`
+    };
+  }
+
+  if (muscle === "core") {
+    const sets = Number(lastRecord.sets) || 0;
+    const sec = Number(lastRecord.seconds) || 0;
+    const rest = Number(lastRecord.rest) || 60;
+    const nextSec = sec > 0 ? (isDeloadWeek ? Math.max(15, sec - 5) : sec + 5) : "";
+    const nextSets = sets > 0 ? (isDeloadWeek && sets > 2 ? sets - 1 : sets) : "";
+    return {
+      sets: nextSets ? String(nextSets) : "",
+      reps: "",
+      weight: "",
+      seconds: nextSec ? String(nextSec) : "",
+      rest: rest ? String(rest) : "",
+      minutes: "",
+      reason: isDeloadWeek
+        ? `Descarga (Sem ${absWeek}): ${nextSets}×${nextSec}s`
+        : `Última vez: ${sets}×${sec}s · sugerido ${nextSets}×${nextSec}s`
+    };
+  }
+
+  const sets = Number(lastRecord.sets) || 0;
+  const reps = Number(lastRecord.reps) || 0;
+  const weight = Number(lastRecord.weight) || 0;
+
+  if (isDeloadWeek) {
+    const deloadSets = sets > 2 ? sets - 1 : sets;
+    const deloadWeight = weight > 0 ? Math.max(0, Math.round((weight * 0.875) * 2) / 2) : 0;
+    return {
+      sets: deloadSets ? String(deloadSets) : "",
+      reps: reps ? String(reps) : "",
+      weight: weight > 0 ? String(deloadWeight) : "",
+      seconds: "",
+      rest: "",
+      minutes: "",
+      reason: `Descarga (Sem ${absWeek} del ciclo): ${deloadSets} series · ${deloadWeight} kg`
+    };
+  }
+
+  // Determine step increment by muscle & exercise type:
+  // 1) Lateral raises / rear delts / small isolation: prefer +1 to +2 reps first before jumping weight
+  // 2) Heavy lower body (sentadilla, prensa, hip thrust, peso muerto rumano, hack): +2.5 to +5 kg
+  // 3) Upper body presses/rows/pulldowns: +1 to +2.5 kg depending on current load
+  const isLateralOrRear = ex.includes("lateral") || ex.includes("pájaro") || ex.includes("face pull") || muscle === "hombro" && ex.includes("elevacion");
+  const isSmallArmOrAntebrazo = muscle === "bíceps" || muscle === "tríceps" || muscle === "antebrazo" || muscle === "gemelo";
+  const isHeavyLeg = muscle === "cuádriceps" || muscle === "femoral" || muscle === "glúteo" || ex.includes("prensa") || ex.includes("sentadilla") || ex.includes("hip thrust") || ex.includes("rumano") || ex.includes("hack");
+
+  let nextSets = sets;
+  let nextReps = reps;
+  let nextWeight = weight;
+  let note = "";
+
+  if (weight > 0 && reps > 0) {
+    if (isLateralOrRear) {
+      if (reps < 15) {
+        nextReps = reps + 2;
+        note = `Aislamiento hombro: sube a ${nextReps} reps manteniendo ${weight} kg (evita saltos bruscos)`;
+      } else {
+        const step = weight >= 14 ? 2 : 1;
+        nextWeight = Math.round((weight + step) * 2) / 2;
+        nextReps = 12;
+        note = `Sube a ${nextWeight} kg y ajusta a ${nextReps} reps`;
+      }
+    } else if (isSmallArmOrAntebrazo) {
+      if (reps < 12) {
+        nextReps = reps + 1;
+        note = `Sube +1 rep (${nextReps} reps) con ${weight} kg`;
+      } else {
+        const step = weight >= 20 ? 2 : 1;
+        nextWeight = Math.round((weight + step) * 2) / 2;
+        nextReps = 10;
+        note = `Sube a ${nextWeight} kg con ${nextReps} reps`;
+      }
+    } else if (isHeavyLeg) {
+      const step = weight >= 80 ? 5 : 2.5;
+      if (reps >= 8) {
+        nextWeight = Math.round((weight + step) * 2) / 2;
+        note = `Básico pierna: sube +${step} kg (${nextWeight} kg) · ${reps} reps`;
+      } else {
+        nextReps = reps + 1;
+        note = `Básico pierna: sube +1 rep (${nextReps} reps) con ${weight} kg`;
+      }
+    } else {
+      // Chest, back, presses, rows
+      const step = weight >= 50 ? 2.5 : (weight >= 20 ? 1.5 : 1);
+      if (reps >= 8) {
+        nextWeight = Math.round((weight + step) * 2) / 2;
+        note = `Carga sugerida: ${nextWeight} kg (+${step} kg) · ${reps} reps`;
+      } else {
+        nextReps = reps + 1;
+        note = `Sube +1 rep (${nextReps} reps) con ${weight} kg`;
+      }
+    }
+  } else {
+    note = `Última vez (${lastRecord.label}): ${sets || "--"}×${reps || "--"} · ${weight || "--"} kg`;
+  }
+
+  return {
+    sets: nextSets ? String(nextSets) : "",
+    reps: nextReps ? String(nextReps) : "",
+    weight: nextWeight ? String(nextWeight) : "",
+    seconds: "",
+    rest: "",
+    minutes: "",
+    reason: note
+  };
+}
+
+function getGlobalCycleWeek(startMonthKey, targetMonthKey, weekNum) {
+  const parseYM = k => {
+    const p = (k || "").split("-");
+    return (Number(p[0]) || 2026) * 12 + ((Number(p[1]) || 12) - 1);
+  };
+  const diffMonths = Math.max(0, parseYM(targetMonthKey) - parseYM(startMonthKey));
+  return diffMonths * 4 + (Number(weekNum) || 1);
+}
+
+function applyLastRecordToSlot(slot, mKey, w, dayId, idx) {
+  const rec = getLastExerciseRecord(slot.exercise, mKey, w, dayId, idx);
+  if (rec) {
+    const smartEnabled = !state.coach || state.coach.smartAutofill !== false;
+    const prog = smartEnabled ? computeSmartProgression(slot, rec, mKey, w) : null;
+    if (prog) {
+      slot.sets = prog.sets;
+      slot.reps = prog.reps;
+      slot.weight = prog.weight;
+      slot.seconds = prog.seconds;
+      slot.rest = prog.rest;
+      slot.minutes = prog.minutes;
+      slot.autofilledFrom = `${rec.label} · ${prog.reason}`;
+    } else {
+      slot.sets = rec.sets;
+      slot.reps = rec.reps;
+      slot.weight = rec.weight;
+      slot.seconds = rec.seconds;
+      slot.rest = rec.rest;
+      slot.minutes = rec.minutes;
+      slot.autofilledFrom = rec.label;
+    }
+  } else {
+    slot.autofilledFrom = "";
+  }
 }
 
 function ensureMonthData(key) {
@@ -1069,16 +1412,410 @@ function ensureMonthData(key) {
 
 function switchTab(tab) {
   document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
-  ["dashboard", "rutina", "ejercicios", "cuerpo"].forEach(id => {
+  ["dashboard", "rutina", "ejercicios", "cuerpo", "coach"].forEach(id => {
     const el = document.getElementById("tab-" + id);
     if (el) el.classList.toggle("hidden", id !== tab);
   });
-  renderAll();
+  
+function saveCoachSettings() {
+  if (!state.coach) state.coach = {};
+  state.coach.cycleLength = document.getElementById("coachCycleLength").value;
+  state.coach.cycleStartMonth = document.getElementById("coachCycleStartMonth").value;
+  state.coach.phase = document.getElementById("coachPhaseSelect").value;
+  state.coach.daysPerWeek = document.getElementById("coachDaysPerWeek").value;
+  state.coach.smartAutofill = document.getElementById("coachSmartAutofill").checked;
+  state.coach.priority = document.getElementById("coachPriorityInput").value;
+  state.coach.notes = document.getElementById("coachNotesInput").value;
+  saveState();
+  renderCoach();
+}
+
+function renderCoach() {
+  const summaryEl = document.getElementById("coachSummaryCards");
+  const diagEl = document.getElementById("coachDiagnostics");
+  const schedEl = document.getElementById("coachScheduleAdvice");
+  if (!summaryEl || !diagEl || !schedEl) return;
+
+  const curKey = getMonthKey();
+  const allMonths = Object.keys(state.months || {}).sort();
+  const defaultStart = allMonths.length ? allMonths[0] : curKey;
+  if (!state.coach) state.coach = { cycleLength: "6", cycleStartMonth: defaultStart, phase: "auto", daysPerWeek: "4", smartAutofill: true, priority: "", notes: "" };
+  if (!state.coach.cycleStartMonth) state.coach.cycleStartMonth = defaultStart;
+  if (state.coach.smartAutofill === undefined) state.coach.smartAutofill = true;
+
+  document.getElementById("coachCycleLength").value = state.coach.cycleLength || "6";
+  document.getElementById("coachCycleStartMonth").value = state.coach.cycleStartMonth;
+  document.getElementById("coachPhaseSelect").value = state.coach.phase || "auto";
+  document.getElementById("coachDaysPerWeek").value = state.coach.daysPerWeek || "4";
+  document.getElementById("coachSmartAutofill").checked = state.coach.smartAutofill !== false;
+  document.getElementById("coachPriorityInput").value = state.coach.priority || "";
+  document.getElementById("coachNotesInput").value = state.coach.notes || "";
+
+  const mData = ensureMonthData(getMonthKey());
+  const plannedSetsByMuscle = {};
+  const doneSetsByMuscle = {};
+  let totalPlannedSlots = 0;
+  let totalDoneSlots = 0;
+  let totalCardioPlanned = 0;
+  let totalCardioDone = 0;
+
+  for (let w = 1; w <= 4; w++) {
+    DAYS_LIST.forEach(d => {
+      const slots = mData.weeks[w][d.id] || [];
+      slots.forEach(s => {
+        if (!s || !s.exercise) return;
+        const sets = Number(s.sets) || 0;
+        const mins = Number(s.minutes) || 0;
+        const mLow = (s.muscle || "").toLowerCase();
+        if (mLow === "cardio") {
+          totalCardioPlanned += mins;
+          if (s.done) totalCardioDone += mins;
+        } else if (s.muscle) {
+          plannedSetsByMuscle[s.muscle] = (plannedSetsByMuscle[s.muscle] || 0) + sets;
+          if (s.done) doneSetsByMuscle[s.muscle] = (doneSetsByMuscle[s.muscle] || 0) + sets;
+        }
+        if (sets > 0 || mins > 0) {
+          totalPlannedSlots++;
+          if (s.done) totalDoneSlots++;
+        }
+      });
+    });
+  }
+
+  const calEntries = Object.entries(mData.calendar || {});
+  const calAssigned = calEntries.filter(([, v]) => v && v.session);
+  const calCompleted = calAssigned.filter(([, v]) => v.done);
+
+  summaryEl.innerHTML = `
+    <div class="kpi-card">
+      <div class="kpi-label">Adherencia Rutina</div>
+      <div class="kpi-value">${totalDoneSlots} / ${totalPlannedSlots}</div>
+      <div class="kpi-sub">Ejercicios con carga/tiempo completados</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Calendario del Mes</div>
+      <div class="kpi-value">${calCompleted.length} / ${calAssigned.length}</div>
+      <div class="kpi-sub">Días agendados vs realizados</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Cardio Acumulado</div>
+      <div class="kpi-value">${totalCardioDone} min</div>
+      <div class="kpi-sub">Planificado: ${totalCardioPlanned} min</div>
+    </div>
+  `;
+
+  const alerts = [];
+  const keyGroups = ["Cuádriceps", "Femoral", "Glúteo", "Espalda", "Pecho", "Hombro", "Bíceps", "Tríceps", "Antebrazo", "Core"];
+  const missingPlanned = keyGroups.filter(g => (plannedSetsByMuscle[g] || 0) === 0);
+  const lowVolume = keyGroups.filter(g => (plannedSetsByMuscle[g] || 0) > 0 && (plannedSetsByMuscle[g] || 0) < 12);
+
+  if (missingPlanned.length > 0) {
+    alerts.push({
+      type: "warn",
+      title: `Grupos sin series planificadas este mes: ${missingPlanned.join(", ")}`,
+      text: "Tienes 0 series registradas para estos grupos en tus semanas S1–S4. Si quieres evitar descompensaciones, añade al menos 2–3 series semanales (8–12 al mes) en alguno de tus días."
+    });
+  } else {
+    alerts.push({
+      type: "good",
+      title: "Cobertura muscular completa en la planificación",
+      text: "Todos los grupos principales (incluido antebrazo y core) tienen trabajo asignado este mes."
+    });
+  }
+
+  if (lowVolume.length > 0) {
+    alerts.push({
+      type: "warn",
+      title: `Volumen mensual bajo (<12 series/mes) en: ${lowVolume.join(", ")}`,
+      text: "Para hipertrofia efectiva suelen funcionar mejor 8–16 series semanales en grupos grandes y 6–12 en grupos pequeños (antebrazo, gemelo, core)."
+    });
+  }
+
+  const pushSets = (plannedSetsByMuscle["Pecho"] || 0) + (plannedSetsByMuscle["Hombro"] || 0) + (plannedSetsByMuscle["Tríceps"] || 0);
+  const pullSets = (plannedSetsByMuscle["Espalda"] || 0) + (plannedSetsByMuscle["Bíceps"] || 0) + (plannedSetsByMuscle["Antebrazo"] || 0);
+  const legSets = (plannedSetsByMuscle["Cuádriceps"] || 0) + (plannedSetsByMuscle["Femoral"] || 0) + (plannedSetsByMuscle["Glúteo"] || 0) + (plannedSetsByMuscle["Gemelo"] || 0);
+
+  alerts.push({
+    type: "info",
+    title: `Balance Empuje / Tracción / Pierna: ${pushSets}s / ${pullSets}s / ${legSets}s`,
+    text: legSets < pushSets * 0.75
+      ? "Tu tren superior tiene bastante más volumen que pierna. Si buscas simetría y estética global, sube 2–4 series semanales de pierna."
+      : "Buena proporción entre empuje, tracción y tren inferior."
+  });
+
+  if (totalCardioPlanned === 0) {
+    alerts.push({
+      type: "info",
+      title: "Sin cardio registrado en el mes",
+      text: "Añadir 2 sesiones de 20–30 min de cardio suave/inclinado te ayudará a mejorar recuperación, salud cardiovascular y mantener limpio el % graso."
+    });
+  }
+
+  diagEl.innerHTML = alerts.map(a => `
+    <div class="coach-alert ${a.type}">
+      <strong>${a.title}</strong>
+      <p>${a.text}</p>
+    </div>
+  `).join("");
+
+  const phase = state.coach.phase || "hipertrofia";
+  const dpw = state.coach.daysPerWeek || "4";
+  let schedHtml = "";
+
+  if (dpw === "3" || dpw === "2") {
+    schedHtml += `
+      <div class="coach-alert good">
+        <strong>Recomendación Full Body activada (${dpw} días/sem)</strong>
+        <p>Al entrenar ${dpw} días por semana, sí te interesa convertir uno de tus días preconfigurados del calendario en una sesión <strong>Full Body</strong> (1 básico de pierna + 1 empuje + 1 tracción + hombro/core) para mantener frecuencia 2 en los grupos clave.</p>
+      </div>
+    `;
+  } else {
+    schedHtml += `
+      <div class="coach-alert info">
+        <strong>Con 4 días/semana: ¿conviene Full Body?</strong>
+        <p>Si cumples los 4 días de tu rutina (ej. Torso/Pierna o Empuje/Tracción/Pierna/Full-Upper), no necesitas un Full Body extra salvo en la semana que falles un día: ese día suelto conviértelo en Full Body para no dejar grupos sin estímulo.</p>
+      </div>
+    `;
+  }
+
+  const phaseTips = {
+    hipertrofia: "Mantén 2–3 repeticiones en recámara (RIR 2) en semanas 1–2, aprieta a RIR 1 en semana 3 y consolida cargas en semana 4.",
+    carga: "Semana/Mes de Carga: usa los valores predefinidos de la semana anterior e intenta subir +1 rep o +1,25/2,5 kg en los ejercicios principales.",
+    descarga: "Semana de Descarga (Deload): mantén los mismos ejercicios predefinidos pero baja 1 serie por ejercicio y reduce un 10–15% el peso para disipar fatiga articular y del SNC.",
+    definicion: "Definición: prioriza mantener los pesos máximos de cada grupo muscular aunque recortes 1 serie accesoria, y asegúrate de cumplir los minutos de cardio."
+  };
+
+  const cycleLenNum = Number(state.coach.cycleLength) || 6;
+  const startM = state.coach.cycleStartMonth || curKey;
+  const weekCards = [];
+  for (let w = 1; w <= 4; w++) {
+    const gWeek = getGlobalCycleWeek(startM, curKey, w);
+    const pos = ((gWeek - 1) % cycleLenNum) + 1;
+    const isDeload = (pos === cycleLenNum);
+    weekCards.push(`
+      <div class="coach-alert ${isDeload ? "warn" : "good"}" style="margin-bottom:8px;">
+        <strong>Semana ${w} del mes (Semana ${gWeek} del ciclo ${pos}/${cycleLenNum}): ${isDeload ? "DESCARGA RECOMENDADA" : "CARGA PROGRESIVA"}</strong>
+        <p>${isDeload
+          ? "Baja 1 serie en ejercicios principales y reduce ~10–15% el peso (o 20% en cardio) para disipar fatiga acumulada."
+          : (pos === cycleLenNum - 1
+            ? "Última semana antes de descarga: aprieta con buena técnica y deja 1–2 reps en recámara (RIR 1–2)."
+            : "Mantén la técnica limpia y aplica el incremento sugerido respecto a tu último registro.")}</p>
+      </div>
+    `);
+  }
+
+  schedHtml = weekCards.join("") + schedHtml + `
+    <div class="coach-alert">
+      <strong>Guía de aplicación para tu fase actual</strong>
+      <p>${phaseTips[phase] || "Modo automático activo: el sistema marca descarga en la última semana de tu ciclo (" + cycleLenNum + " semanas) y ajusta los incrementos según el grupo muscular."}</p>
+    </div>
+  `;
+  schedEl.innerHTML = schedHtml;
+}
+
+renderAll();
 }
 
 function changeMonth(delta) {
   currentDate = new Date(currentDate.getFullYear(), currentDate.getMonth() + delta, 1);
-  renderAll();
+  
+function saveCoachSettings() {
+  if (!state.coach) state.coach = {};
+  state.coach.cycleLength = document.getElementById("coachCycleLength").value;
+  state.coach.cycleStartMonth = document.getElementById("coachCycleStartMonth").value;
+  state.coach.phase = document.getElementById("coachPhaseSelect").value;
+  state.coach.daysPerWeek = document.getElementById("coachDaysPerWeek").value;
+  state.coach.smartAutofill = document.getElementById("coachSmartAutofill").checked;
+  state.coach.priority = document.getElementById("coachPriorityInput").value;
+  state.coach.notes = document.getElementById("coachNotesInput").value;
+  saveState();
+  renderCoach();
+}
+
+function renderCoach() {
+  const summaryEl = document.getElementById("coachSummaryCards");
+  const diagEl = document.getElementById("coachDiagnostics");
+  const schedEl = document.getElementById("coachScheduleAdvice");
+  if (!summaryEl || !diagEl || !schedEl) return;
+
+  const curKey = getMonthKey();
+  const allMonths = Object.keys(state.months || {}).sort();
+  const defaultStart = allMonths.length ? allMonths[0] : curKey;
+  if (!state.coach) state.coach = { cycleLength: "6", cycleStartMonth: defaultStart, phase: "auto", daysPerWeek: "4", smartAutofill: true, priority: "", notes: "" };
+  if (!state.coach.cycleStartMonth) state.coach.cycleStartMonth = defaultStart;
+  if (state.coach.smartAutofill === undefined) state.coach.smartAutofill = true;
+
+  document.getElementById("coachCycleLength").value = state.coach.cycleLength || "6";
+  document.getElementById("coachCycleStartMonth").value = state.coach.cycleStartMonth;
+  document.getElementById("coachPhaseSelect").value = state.coach.phase || "auto";
+  document.getElementById("coachDaysPerWeek").value = state.coach.daysPerWeek || "4";
+  document.getElementById("coachSmartAutofill").checked = state.coach.smartAutofill !== false;
+  document.getElementById("coachPriorityInput").value = state.coach.priority || "";
+  document.getElementById("coachNotesInput").value = state.coach.notes || "";
+
+  const mData = ensureMonthData(getMonthKey());
+  const plannedSetsByMuscle = {};
+  const doneSetsByMuscle = {};
+  let totalPlannedSlots = 0;
+  let totalDoneSlots = 0;
+  let totalCardioPlanned = 0;
+  let totalCardioDone = 0;
+
+  for (let w = 1; w <= 4; w++) {
+    DAYS_LIST.forEach(d => {
+      const slots = mData.weeks[w][d.id] || [];
+      slots.forEach(s => {
+        if (!s || !s.exercise) return;
+        const sets = Number(s.sets) || 0;
+        const mins = Number(s.minutes) || 0;
+        const mLow = (s.muscle || "").toLowerCase();
+        if (mLow === "cardio") {
+          totalCardioPlanned += mins;
+          if (s.done) totalCardioDone += mins;
+        } else if (s.muscle) {
+          plannedSetsByMuscle[s.muscle] = (plannedSetsByMuscle[s.muscle] || 0) + sets;
+          if (s.done) doneSetsByMuscle[s.muscle] = (doneSetsByMuscle[s.muscle] || 0) + sets;
+        }
+        if (sets > 0 || mins > 0) {
+          totalPlannedSlots++;
+          if (s.done) totalDoneSlots++;
+        }
+      });
+    });
+  }
+
+  const calEntries = Object.entries(mData.calendar || {});
+  const calAssigned = calEntries.filter(([, v]) => v && v.session);
+  const calCompleted = calAssigned.filter(([, v]) => v.done);
+
+  summaryEl.innerHTML = `
+    <div class="kpi-card">
+      <div class="kpi-label">Adherencia Rutina</div>
+      <div class="kpi-value">${totalDoneSlots} / ${totalPlannedSlots}</div>
+      <div class="kpi-sub">Ejercicios con carga/tiempo completados</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Calendario del Mes</div>
+      <div class="kpi-value">${calCompleted.length} / ${calAssigned.length}</div>
+      <div class="kpi-sub">Días agendados vs realizados</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Cardio Acumulado</div>
+      <div class="kpi-value">${totalCardioDone} min</div>
+      <div class="kpi-sub">Planificado: ${totalCardioPlanned} min</div>
+    </div>
+  `;
+
+  const alerts = [];
+  const keyGroups = ["Cuádriceps", "Femoral", "Glúteo", "Espalda", "Pecho", "Hombro", "Bíceps", "Tríceps", "Antebrazo", "Core"];
+  const missingPlanned = keyGroups.filter(g => (plannedSetsByMuscle[g] || 0) === 0);
+  const lowVolume = keyGroups.filter(g => (plannedSetsByMuscle[g] || 0) > 0 && (plannedSetsByMuscle[g] || 0) < 12);
+
+  if (missingPlanned.length > 0) {
+    alerts.push({
+      type: "warn",
+      title: `Grupos sin series planificadas este mes: ${missingPlanned.join(", ")}`,
+      text: "Tienes 0 series registradas para estos grupos en tus semanas S1–S4. Si quieres evitar descompensaciones, añade al menos 2–3 series semanales (8–12 al mes) en alguno de tus días."
+    });
+  } else {
+    alerts.push({
+      type: "good",
+      title: "Cobertura muscular completa en la planificación",
+      text: "Todos los grupos principales (incluido antebrazo y core) tienen trabajo asignado este mes."
+    });
+  }
+
+  if (lowVolume.length > 0) {
+    alerts.push({
+      type: "warn",
+      title: `Volumen mensual bajo (<12 series/mes) en: ${lowVolume.join(", ")}`,
+      text: "Para hipertrofia efectiva suelen funcionar mejor 8–16 series semanales en grupos grandes y 6–12 en grupos pequeños (antebrazo, gemelo, core)."
+    });
+  }
+
+  const pushSets = (plannedSetsByMuscle["Pecho"] || 0) + (plannedSetsByMuscle["Hombro"] || 0) + (plannedSetsByMuscle["Tríceps"] || 0);
+  const pullSets = (plannedSetsByMuscle["Espalda"] || 0) + (plannedSetsByMuscle["Bíceps"] || 0) + (plannedSetsByMuscle["Antebrazo"] || 0);
+  const legSets = (plannedSetsByMuscle["Cuádriceps"] || 0) + (plannedSetsByMuscle["Femoral"] || 0) + (plannedSetsByMuscle["Glúteo"] || 0) + (plannedSetsByMuscle["Gemelo"] || 0);
+
+  alerts.push({
+    type: "info",
+    title: `Balance Empuje / Tracción / Pierna: ${pushSets}s / ${pullSets}s / ${legSets}s`,
+    text: legSets < pushSets * 0.75
+      ? "Tu tren superior tiene bastante más volumen que pierna. Si buscas simetría y estética global, sube 2–4 series semanales de pierna."
+      : "Buena proporción entre empuje, tracción y tren inferior."
+  });
+
+  if (totalCardioPlanned === 0) {
+    alerts.push({
+      type: "info",
+      title: "Sin cardio registrado en el mes",
+      text: "Añadir 2 sesiones de 20–30 min de cardio suave/inclinado te ayudará a mejorar recuperación, salud cardiovascular y mantener limpio el % graso."
+    });
+  }
+
+  diagEl.innerHTML = alerts.map(a => `
+    <div class="coach-alert ${a.type}">
+      <strong>${a.title}</strong>
+      <p>${a.text}</p>
+    </div>
+  `).join("");
+
+  const phase = state.coach.phase || "hipertrofia";
+  const dpw = state.coach.daysPerWeek || "4";
+  let schedHtml = "";
+
+  if (dpw === "3" || dpw === "2") {
+    schedHtml += `
+      <div class="coach-alert good">
+        <strong>Recomendación Full Body activada (${dpw} días/sem)</strong>
+        <p>Al entrenar ${dpw} días por semana, sí te interesa convertir uno de tus días preconfigurados del calendario en una sesión <strong>Full Body</strong> (1 básico de pierna + 1 empuje + 1 tracción + hombro/core) para mantener frecuencia 2 en los grupos clave.</p>
+      </div>
+    `;
+  } else {
+    schedHtml += `
+      <div class="coach-alert info">
+        <strong>Con 4 días/semana: ¿conviene Full Body?</strong>
+        <p>Si cumples los 4 días de tu rutina (ej. Torso/Pierna o Empuje/Tracción/Pierna/Full-Upper), no necesitas un Full Body extra salvo en la semana que falles un día: ese día suelto conviértelo en Full Body para no dejar grupos sin estímulo.</p>
+      </div>
+    `;
+  }
+
+  const phaseTips = {
+    hipertrofia: "Mantén 2–3 repeticiones en recámara (RIR 2) en semanas 1–2, aprieta a RIR 1 en semana 3 y consolida cargas en semana 4.",
+    carga: "Semana/Mes de Carga: usa los valores predefinidos de la semana anterior e intenta subir +1 rep o +1,25/2,5 kg en los ejercicios principales.",
+    descarga: "Semana de Descarga (Deload): mantén los mismos ejercicios predefinidos pero baja 1 serie por ejercicio y reduce un 10–15% el peso para disipar fatiga articular y del SNC.",
+    definicion: "Definición: prioriza mantener los pesos máximos de cada grupo muscular aunque recortes 1 serie accesoria, y asegúrate de cumplir los minutos de cardio."
+  };
+
+  const cycleLenNum = Number(state.coach.cycleLength) || 6;
+  const startM = state.coach.cycleStartMonth || curKey;
+  const weekCards = [];
+  for (let w = 1; w <= 4; w++) {
+    const gWeek = getGlobalCycleWeek(startM, curKey, w);
+    const pos = ((gWeek - 1) % cycleLenNum) + 1;
+    const isDeload = (pos === cycleLenNum);
+    weekCards.push(`
+      <div class="coach-alert ${isDeload ? "warn" : "good"}" style="margin-bottom:8px;">
+        <strong>Semana ${w} del mes (Semana ${gWeek} del ciclo ${pos}/${cycleLenNum}): ${isDeload ? "DESCARGA RECOMENDADA" : "CARGA PROGRESIVA"}</strong>
+        <p>${isDeload
+          ? "Baja 1 serie en ejercicios principales y reduce ~10–15% el peso (o 20% en cardio) para disipar fatiga acumulada."
+          : (pos === cycleLenNum - 1
+            ? "Última semana antes de descarga: aprieta con buena técnica y deja 1–2 reps en recámara (RIR 1–2)."
+            : "Mantén la técnica limpia y aplica el incremento sugerido respecto a tu último registro.")}</p>
+      </div>
+    `);
+  }
+
+  schedHtml = weekCards.join("") + schedHtml + `
+    <div class="coach-alert">
+      <strong>Guía de aplicación para tu fase actual</strong>
+      <p>${phaseTips[phase] || "Modo automático activo: el sistema marca descarga en la última semana de tu ciclo (" + cycleLenNum + " semanas) y ajusta los incrementos según el grupo muscular."}</p>
+    </div>
+  `;
+  schedEl.innerHTML = schedHtml;
+}
+
+renderAll();
 }
 
 function selectWeek(w) {
@@ -1104,6 +1841,7 @@ function renderAll() {
   renderRoutine();
   renderLibrary();
   renderBodyForm();
+  renderCoach();
 }
 
 function renderDashboard() {
@@ -1135,8 +1873,9 @@ function renderDashboard() {
 
   let totalVolume = 0;
   let completedSets = 0;
+  let totalCardioMins = 0;
   const muscleSets = {};
-  const exStats = {};
+  const muscleBest = {};
 
   for (let w = 1; w <= 4; w++) {
     DAYS_LIST.forEach(d => {
@@ -1145,19 +1884,61 @@ function renderDashboard() {
         const sets = Number(s.sets) || 0;
         const reps = Number(s.reps) || 0;
         const weight = Number(s.weight) || 0;
+        const seconds = Number(s.seconds) || 0;
+        const minutes = Number(s.minutes) || 0;
+        const mLow = (s.muscle || "").toLowerCase();
+
         if (s.done) {
-          completedSets += sets;
-          const vol = sets * reps * weight;
-          totalVolume += vol;
-          if (s.muscle) {
-            muscleSets[s.muscle] = (muscleSets[s.muscle] || 0) + sets;
-          }
-          if (s.exercise) {
-            if (!exStats[s.exercise]) {
-              exStats[s.exercise] = { muscle: s.muscle || "--", max: 0, vol: 0 };
+          if (mLow === "cardio") {
+            totalCardioMins += minutes;
+            if (s.exercise) {
+              const prev = muscleBest["Cardio"];
+              if (!prev || minutes > prev.score) {
+                muscleBest["Cardio"] = {
+                  exercise: s.exercise,
+                  score: minutes,
+                  metricLabel: `${minutes} min`,
+                  volLabel: `${totalCardioMins} min mes`
+                };
+              }
             }
-            if (weight > exStats[s.exercise].max) exStats[s.exercise].max = weight;
-            exStats[s.exercise].vol += vol;
+          } else if (mLow === "core") {
+            completedSets += sets;
+            if (s.muscle) muscleSets[s.muscle] = (muscleSets[s.muscle] || 0) + sets;
+            const totalSec = sets * seconds;
+            if (s.exercise) {
+              const prev = muscleBest[s.muscle];
+              if (!prev || seconds > prev.score) {
+                muscleBest[s.muscle] = {
+                  exercise: s.exercise,
+                  score: seconds,
+                  metricLabel: `${sets}×${seconds}s`,
+                  volLabel: `${totalSec}s totales`
+                };
+              }
+            }
+          } else {
+            completedSets += sets;
+            const vol = sets * reps * weight;
+            totalVolume += vol;
+            if (s.muscle) {
+              muscleSets[s.muscle] = (muscleSets[s.muscle] || 0) + sets;
+              if (s.exercise) {
+                const prev = muscleBest[s.muscle];
+                if (!prev || weight > prev.score || (weight === prev.score && vol > prev.vol)) {
+                  muscleBest[s.muscle] = {
+                    exercise: s.exercise,
+                    score: weight,
+                    vol: (prev ? prev.vol : 0) + vol,
+                    metricLabel: `${weight} kg`,
+                    volLabel: `${vol.toLocaleString("es-ES")} kg`
+                  };
+                } else {
+                  prev.vol += vol;
+                  prev.volLabel = `${prev.vol.toLocaleString("es-ES")} kg`;
+                }
+              }
+            }
           }
         }
       });
@@ -1169,6 +1950,8 @@ function renderDashboard() {
   document.getElementById("kpiSessions").textContent = `${doneDays} / 16`;
   document.getElementById("kpiAdherence").textContent = `${Math.round((doneDays / 16) * 100)}% cumplimiento mensual`;
   document.getElementById("kpiVolume").textContent = `${totalVolume.toLocaleString("es-ES")} kg`;
+  const volSub = document.querySelector("#kpiVolume + .kpi-sub");
+  if (volSub) volSub.textContent = totalCardioMins > 0 ? `+ ${totalCardioMins} min de cardio` : "Suma series × reps × peso";
   document.getElementById("kpiSets").textContent = `${completedSets} series`;
   document.getElementById("kpiCalDone").textContent = `${doneDays} días`;
 
@@ -1180,7 +1963,7 @@ function renderDashboard() {
   renderCalendar(mData);
   drawMuscleChart(muscleSets);
   drawBodyChart();
-  renderTopExercises(exStats);
+  renderTopExercises(muscleBest);
   renderWeeklyProgression(mData);
 }
 
@@ -1383,32 +2166,81 @@ function renderRoutine() {
       `<option value="${ex.replace(/"/g, "&quot;")}" ${ex === currentEx ? "selected" : ""}>${ex}</option>`
     ).join("");
 
+    const isCardio = currentMuscle.toLowerCase() === "cardio";
+    const isCore = currentMuscle.toLowerCase() === "core";
+
+    let metricsHtml = "";
+    if (isCardio) {
+      metricsHtml = `
+        <div class="slot-metrics cardio-mode">
+          <div>
+            <label>Duración (minutos)</label>
+            <input type="number" min="1" max="300" placeholder="Ej: 25" value="${slot.minutes ?? ""}" oninput="updateSlot('${day.id}', ${idx}, 'minutes', this.value)" />
+          </div>
+          <label class="done-toggle-wrap" title="Marcar cardio como realizado">
+            <input type="checkbox" class="check-done" ${slot.done ? "checked" : ""} onchange="updateSlot('${day.id}', ${idx}, 'done', this.checked)" />
+            <span>Hecho</span>
+          </label>
+        </div>
+      `;
+    } else if (isCore) {
+      metricsHtml = `
+        <div class="slot-metrics core-mode">
+          <div>
+            <label>Series</label>
+            <input type="number" min="1" max="20" placeholder="Ej: 4" value="${slot.sets ?? ""}" oninput="updateSlot('${day.id}', ${idx}, 'sets', this.value)" />
+          </div>
+          <div>
+            <label>Trabajo (seg)</label>
+            <input type="number" min="5" max="600" placeholder="Ej: 30" value="${slot.seconds ?? ""}" oninput="updateSlot('${day.id}', ${idx}, 'seconds', this.value)" />
+          </div>
+          <div>
+            <label>Descanso (seg)</label>
+            <input type="number" min="0" max="300" placeholder="Ej: 60" value="${slot.rest ?? ""}" oninput="updateSlot('${day.id}', ${idx}, 'rest', this.value)" />
+          </div>
+          <label class="done-toggle-wrap" title="Marcar ejercicio como realizado">
+            <input type="checkbox" class="check-done" ${slot.done ? "checked" : ""} onchange="updateSlot('${day.id}', ${idx}, 'done', this.checked)" />
+            <span>Hecho</span>
+          </label>
+        </div>
+      `;
+    } else {
+      metricsHtml = `
+        <div class="slot-metrics">
+          <div>
+            <label>Series</label>
+            <input type="number" min="0" max="20" placeholder="--" value="${slot.sets ?? ""}" oninput="updateSlot('${day.id}', ${idx}, 'sets', this.value)" />
+          </div>
+          <div>
+            <label>Reps</label>
+            <input type="number" min="0" max="200" placeholder="--" value="${slot.reps ?? ""}" oninput="updateSlot('${day.id}', ${idx}, 'reps', this.value)" />
+          </div>
+          <div>
+            <label>Peso (kg)</label>
+            <input type="number" step="0.5" min="0" placeholder="--" value="${slot.weight ?? ""}" oninput="updateSlot('${day.id}', ${idx}, 'weight', this.value)" />
+          </div>
+          <label class="done-toggle-wrap" title="Marcar ejercicio como realizado">
+            <input type="checkbox" class="check-done" ${slot.done ? "checked" : ""} onchange="updateSlot('${day.id}', ${idx}, 'done', this.checked)" />
+            <span>Hecho</span>
+          </label>
+        </div>
+      `;
+    }
+
+    const hintHtml = slot.autofilledFrom
+      ? `<div class="autofill-hint"><span>↺ Predefinido según última vez (${slot.autofilledFrom}) — editable</span></div>`
+      : "";
+
     const row = document.createElement("div");
     row.className = "slot-row";
     row.innerHTML = `
       <div class="slot-selectors">
         <select aria-label="Tipo de músculo" onchange="onSlotMuscleChange('${day.id}', ${idx}, this.value)">${muscleOptions}</select>
-        <select aria-label="Tipo de ejercicio" onchange="updateSlot('${day.id}', ${idx}, 'exercise', this.value)">${exOptions}</select>
+        <select aria-label="Tipo de ejercicio" onchange="onSlotExerciseChange('${day.id}', ${idx}, this.value)">${exOptions}</select>
         <button class="slot-remove" onclick="removeDaySlot('${day.id}', ${idx})" title="Quitar fila">×</button>
       </div>
-      <div class="slot-metrics">
-        <div>
-          <label>Series</label>
-          <input type="number" min="0" max="20" placeholder="--" value="${slot.sets ?? ""}" oninput="updateSlot('${day.id}', ${idx}, 'sets', this.value)" />
-        </div>
-        <div>
-          <label>Reps</label>
-          <input type="number" min="0" max="200" placeholder="--" value="${slot.reps ?? ""}" oninput="updateSlot('${day.id}', ${idx}, 'reps', this.value)" />
-        </div>
-        <div>
-          <label>Peso (kg)</label>
-          <input type="number" step="0.5" min="0" placeholder="--" value="${slot.weight ?? ""}" oninput="updateSlot('${day.id}', ${idx}, 'weight', this.value)" />
-        </div>
-        <label class="done-toggle-wrap" title="Marcar ejercicio como realizado">
-          <input type="checkbox" class="check-done" ${slot.done ? "checked" : ""} onchange="updateSlot('${day.id}', ${idx}, 'done', this.checked)" />
-          <span>Hecho</span>
-        </label>
-      </div>
+      ${hintHtml}
+      ${metricsHtml}
     `;
     card.appendChild(row);
   });
@@ -1417,8 +2249,12 @@ function renderRoutine() {
 }
 
 function addDaySlot(dayId) {
-  const mData = ensureMonthData(getMonthKey());
-  mData.weeks[activeWeek][dayId].push(createEmptySlot());
+  const mKey = getMonthKey();
+  const mData = ensureMonthData(mKey);
+  const slot = createEmptySlot();
+  const newIdx = mData.weeks[activeWeek][dayId].length;
+  applyLastRecordToSlot(slot, mKey, activeWeek, dayId, newIdx);
+  mData.weeks[activeWeek][dayId].push(slot);
   saveState();
   renderRoutine();
 }
@@ -1436,10 +2272,34 @@ function removeDaySlot(dayId, idx) {
 }
 
 function onSlotMuscleChange(dayId, idx, newMuscle) {
-  const mData = ensureMonthData(getMonthKey());
+  const mKey = getMonthKey();
+  const mData = ensureMonthData(mKey);
   const slot = mData.weeks[activeWeek][dayId][idx];
   slot.muscle = newMuscle;
   slot.exercise = getFirstExerciseForMuscle(newMuscle);
+  slot.sets = "";
+  slot.reps = "";
+  slot.weight = "";
+  slot.seconds = "";
+  slot.rest = "";
+  slot.minutes = "";
+  applyLastRecordToSlot(slot, mKey, activeWeek, dayId, idx);
+  saveState();
+  renderRoutine();
+}
+
+function onSlotExerciseChange(dayId, idx, newExercise) {
+  const mKey = getMonthKey();
+  const mData = ensureMonthData(mKey);
+  const slot = mData.weeks[activeWeek][dayId][idx];
+  slot.exercise = newExercise;
+  slot.sets = "";
+  slot.reps = "";
+  slot.weight = "";
+  slot.seconds = "";
+  slot.rest = "";
+  slot.minutes = "";
+  applyLastRecordToSlot(slot, mKey, activeWeek, dayId, idx);
   saveState();
   renderRoutine();
 }
@@ -1616,6 +2476,7 @@ function copyPrevMonthBody() {
   ensureMonthData(getMonthKey()).body = JSON.parse(JSON.stringify(prev));
   saveState();
   renderBodyForm();
+  renderCoach();
 }
 
 function drawMuscleChart(muscleSets) {
@@ -1749,19 +2610,24 @@ function drawBodyChart() {
   });
 }
 
-function renderTopExercises(exStats) {
+function renderTopExercises(muscleBest) {
   const tbody = document.getElementById("topExercisesBody");
-  const sorted = Object.entries(exStats).sort((a, b) => b[1].max - a[1].max).slice(0, 6);
-  if (!sorted.length) {
+  const order = Object.keys(state.exercises || {});
+  const entries = Object.entries(muscleBest).sort((a, b) => {
+    const ia = order.indexOf(a[0]);
+    const ib = order.indexOf(b[0]);
+    return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
+  });
+  if (!entries.length) {
     tbody.innerHTML = `<tr><td colspan="4" style="color:var(--muted);">Aún no hay ejercicios completados este mes.</td></tr>`;
     return;
   }
-  tbody.innerHTML = sorted.map(([name, st]) => `
+  tbody.innerHTML = entries.map(([muscle, st]) => `
     <tr>
-      <td>${name}</td>
-      <td><span class="muscle-tag">${st.muscle}</span></td>
-      <td><strong>${st.max} kg</strong></td>
-      <td>${st.vol.toLocaleString("es-ES")} kg</td>
+      <td><span class="muscle-tag">${muscle}</span></td>
+      <td>${st.exercise}</td>
+      <td><strong>${st.metricLabel}</strong></td>
+      <td>${st.volLabel}</td>
     </tr>
   `).join("");
 }
@@ -1792,7 +2658,204 @@ function importJSON(e) {
           }
         }
         saveState();
-        renderAll();
+        
+function saveCoachSettings() {
+  if (!state.coach) state.coach = {};
+  state.coach.cycleLength = document.getElementById("coachCycleLength").value;
+  state.coach.cycleStartMonth = document.getElementById("coachCycleStartMonth").value;
+  state.coach.phase = document.getElementById("coachPhaseSelect").value;
+  state.coach.daysPerWeek = document.getElementById("coachDaysPerWeek").value;
+  state.coach.smartAutofill = document.getElementById("coachSmartAutofill").checked;
+  state.coach.priority = document.getElementById("coachPriorityInput").value;
+  state.coach.notes = document.getElementById("coachNotesInput").value;
+  saveState();
+  renderCoach();
+}
+
+function renderCoach() {
+  const summaryEl = document.getElementById("coachSummaryCards");
+  const diagEl = document.getElementById("coachDiagnostics");
+  const schedEl = document.getElementById("coachScheduleAdvice");
+  if (!summaryEl || !diagEl || !schedEl) return;
+
+  const curKey = getMonthKey();
+  const allMonths = Object.keys(state.months || {}).sort();
+  const defaultStart = allMonths.length ? allMonths[0] : curKey;
+  if (!state.coach) state.coach = { cycleLength: "6", cycleStartMonth: defaultStart, phase: "auto", daysPerWeek: "4", smartAutofill: true, priority: "", notes: "" };
+  if (!state.coach.cycleStartMonth) state.coach.cycleStartMonth = defaultStart;
+  if (state.coach.smartAutofill === undefined) state.coach.smartAutofill = true;
+
+  document.getElementById("coachCycleLength").value = state.coach.cycleLength || "6";
+  document.getElementById("coachCycleStartMonth").value = state.coach.cycleStartMonth;
+  document.getElementById("coachPhaseSelect").value = state.coach.phase || "auto";
+  document.getElementById("coachDaysPerWeek").value = state.coach.daysPerWeek || "4";
+  document.getElementById("coachSmartAutofill").checked = state.coach.smartAutofill !== false;
+  document.getElementById("coachPriorityInput").value = state.coach.priority || "";
+  document.getElementById("coachNotesInput").value = state.coach.notes || "";
+
+  const mData = ensureMonthData(getMonthKey());
+  const plannedSetsByMuscle = {};
+  const doneSetsByMuscle = {};
+  let totalPlannedSlots = 0;
+  let totalDoneSlots = 0;
+  let totalCardioPlanned = 0;
+  let totalCardioDone = 0;
+
+  for (let w = 1; w <= 4; w++) {
+    DAYS_LIST.forEach(d => {
+      const slots = mData.weeks[w][d.id] || [];
+      slots.forEach(s => {
+        if (!s || !s.exercise) return;
+        const sets = Number(s.sets) || 0;
+        const mins = Number(s.minutes) || 0;
+        const mLow = (s.muscle || "").toLowerCase();
+        if (mLow === "cardio") {
+          totalCardioPlanned += mins;
+          if (s.done) totalCardioDone += mins;
+        } else if (s.muscle) {
+          plannedSetsByMuscle[s.muscle] = (plannedSetsByMuscle[s.muscle] || 0) + sets;
+          if (s.done) doneSetsByMuscle[s.muscle] = (doneSetsByMuscle[s.muscle] || 0) + sets;
+        }
+        if (sets > 0 || mins > 0) {
+          totalPlannedSlots++;
+          if (s.done) totalDoneSlots++;
+        }
+      });
+    });
+  }
+
+  const calEntries = Object.entries(mData.calendar || {});
+  const calAssigned = calEntries.filter(([, v]) => v && v.session);
+  const calCompleted = calAssigned.filter(([, v]) => v.done);
+
+  summaryEl.innerHTML = `
+    <div class="kpi-card">
+      <div class="kpi-label">Adherencia Rutina</div>
+      <div class="kpi-value">${totalDoneSlots} / ${totalPlannedSlots}</div>
+      <div class="kpi-sub">Ejercicios con carga/tiempo completados</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Calendario del Mes</div>
+      <div class="kpi-value">${calCompleted.length} / ${calAssigned.length}</div>
+      <div class="kpi-sub">Días agendados vs realizados</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Cardio Acumulado</div>
+      <div class="kpi-value">${totalCardioDone} min</div>
+      <div class="kpi-sub">Planificado: ${totalCardioPlanned} min</div>
+    </div>
+  `;
+
+  const alerts = [];
+  const keyGroups = ["Cuádriceps", "Femoral", "Glúteo", "Espalda", "Pecho", "Hombro", "Bíceps", "Tríceps", "Antebrazo", "Core"];
+  const missingPlanned = keyGroups.filter(g => (plannedSetsByMuscle[g] || 0) === 0);
+  const lowVolume = keyGroups.filter(g => (plannedSetsByMuscle[g] || 0) > 0 && (plannedSetsByMuscle[g] || 0) < 12);
+
+  if (missingPlanned.length > 0) {
+    alerts.push({
+      type: "warn",
+      title: `Grupos sin series planificadas este mes: ${missingPlanned.join(", ")}`,
+      text: "Tienes 0 series registradas para estos grupos en tus semanas S1–S4. Si quieres evitar descompensaciones, añade al menos 2–3 series semanales (8–12 al mes) en alguno de tus días."
+    });
+  } else {
+    alerts.push({
+      type: "good",
+      title: "Cobertura muscular completa en la planificación",
+      text: "Todos los grupos principales (incluido antebrazo y core) tienen trabajo asignado este mes."
+    });
+  }
+
+  if (lowVolume.length > 0) {
+    alerts.push({
+      type: "warn",
+      title: `Volumen mensual bajo (<12 series/mes) en: ${lowVolume.join(", ")}`,
+      text: "Para hipertrofia efectiva suelen funcionar mejor 8–16 series semanales en grupos grandes y 6–12 en grupos pequeños (antebrazo, gemelo, core)."
+    });
+  }
+
+  const pushSets = (plannedSetsByMuscle["Pecho"] || 0) + (plannedSetsByMuscle["Hombro"] || 0) + (plannedSetsByMuscle["Tríceps"] || 0);
+  const pullSets = (plannedSetsByMuscle["Espalda"] || 0) + (plannedSetsByMuscle["Bíceps"] || 0) + (plannedSetsByMuscle["Antebrazo"] || 0);
+  const legSets = (plannedSetsByMuscle["Cuádriceps"] || 0) + (plannedSetsByMuscle["Femoral"] || 0) + (plannedSetsByMuscle["Glúteo"] || 0) + (plannedSetsByMuscle["Gemelo"] || 0);
+
+  alerts.push({
+    type: "info",
+    title: `Balance Empuje / Tracción / Pierna: ${pushSets}s / ${pullSets}s / ${legSets}s`,
+    text: legSets < pushSets * 0.75
+      ? "Tu tren superior tiene bastante más volumen que pierna. Si buscas simetría y estética global, sube 2–4 series semanales de pierna."
+      : "Buena proporción entre empuje, tracción y tren inferior."
+  });
+
+  if (totalCardioPlanned === 0) {
+    alerts.push({
+      type: "info",
+      title: "Sin cardio registrado en el mes",
+      text: "Añadir 2 sesiones de 20–30 min de cardio suave/inclinado te ayudará a mejorar recuperación, salud cardiovascular y mantener limpio el % graso."
+    });
+  }
+
+  diagEl.innerHTML = alerts.map(a => `
+    <div class="coach-alert ${a.type}">
+      <strong>${a.title}</strong>
+      <p>${a.text}</p>
+    </div>
+  `).join("");
+
+  const phase = state.coach.phase || "hipertrofia";
+  const dpw = state.coach.daysPerWeek || "4";
+  let schedHtml = "";
+
+  if (dpw === "3" || dpw === "2") {
+    schedHtml += `
+      <div class="coach-alert good">
+        <strong>Recomendación Full Body activada (${dpw} días/sem)</strong>
+        <p>Al entrenar ${dpw} días por semana, sí te interesa convertir uno de tus días preconfigurados del calendario en una sesión <strong>Full Body</strong> (1 básico de pierna + 1 empuje + 1 tracción + hombro/core) para mantener frecuencia 2 en los grupos clave.</p>
+      </div>
+    `;
+  } else {
+    schedHtml += `
+      <div class="coach-alert info">
+        <strong>Con 4 días/semana: ¿conviene Full Body?</strong>
+        <p>Si cumples los 4 días de tu rutina (ej. Torso/Pierna o Empuje/Tracción/Pierna/Full-Upper), no necesitas un Full Body extra salvo en la semana que falles un día: ese día suelto conviértelo en Full Body para no dejar grupos sin estímulo.</p>
+      </div>
+    `;
+  }
+
+  const phaseTips = {
+    hipertrofia: "Mantén 2–3 repeticiones en recámara (RIR 2) en semanas 1–2, aprieta a RIR 1 en semana 3 y consolida cargas en semana 4.",
+    carga: "Semana/Mes de Carga: usa los valores predefinidos de la semana anterior e intenta subir +1 rep o +1,25/2,5 kg en los ejercicios principales.",
+    descarga: "Semana de Descarga (Deload): mantén los mismos ejercicios predefinidos pero baja 1 serie por ejercicio y reduce un 10–15% el peso para disipar fatiga articular y del SNC.",
+    definicion: "Definición: prioriza mantener los pesos máximos de cada grupo muscular aunque recortes 1 serie accesoria, y asegúrate de cumplir los minutos de cardio."
+  };
+
+  const cycleLenNum = Number(state.coach.cycleLength) || 6;
+  const startM = state.coach.cycleStartMonth || curKey;
+  const weekCards = [];
+  for (let w = 1; w <= 4; w++) {
+    const gWeek = getGlobalCycleWeek(startM, curKey, w);
+    const pos = ((gWeek - 1) % cycleLenNum) + 1;
+    const isDeload = (pos === cycleLenNum);
+    weekCards.push(`
+      <div class="coach-alert ${isDeload ? "warn" : "good"}" style="margin-bottom:8px;">
+        <strong>Semana ${w} del mes (Semana ${gWeek} del ciclo ${pos}/${cycleLenNum}): ${isDeload ? "DESCARGA RECOMENDADA" : "CARGA PROGRESIVA"}</strong>
+        <p>${isDeload
+          ? "Baja 1 serie en ejercicios principales y reduce ~10–15% el peso (o 20% en cardio) para disipar fatiga acumulada."
+          : (pos === cycleLenNum - 1
+            ? "Última semana antes de descarga: aprieta con buena técnica y deja 1–2 reps en recámara (RIR 1–2)."
+            : "Mantén la técnica limpia y aplica el incremento sugerido respecto a tu último registro.")}</p>
+      </div>
+    `);
+  }
+
+  schedHtml = weekCards.join("") + schedHtml + `
+    <div class="coach-alert">
+      <strong>Guía de aplicación para tu fase actual</strong>
+      <p>${phaseTips[phase] || "Modo automático activo: el sistema marca descarga en la última semana de tu ciclo (" + cycleLenNum + " semanas) y ajusta los incrementos según el grupo muscular."}</p>
+    </div>
+  `;
+  schedEl.innerHTML = schedHtml;
+}
+
+renderAll();
         alert("JSON importado correctamente con todos tus ejercicios y días realizados.");
       } else {
         alert("El archivo JSON no contiene estructura de rutina válida.");
@@ -1809,7 +2872,204 @@ function resetAll() {
   if (confirm("¿Seguro que quieres borrar todos los datos y volver a los valores por defecto?")) {
     removeRawStore();
     state = getDefaultState();
-    renderAll();
+    
+function saveCoachSettings() {
+  if (!state.coach) state.coach = {};
+  state.coach.cycleLength = document.getElementById("coachCycleLength").value;
+  state.coach.cycleStartMonth = document.getElementById("coachCycleStartMonth").value;
+  state.coach.phase = document.getElementById("coachPhaseSelect").value;
+  state.coach.daysPerWeek = document.getElementById("coachDaysPerWeek").value;
+  state.coach.smartAutofill = document.getElementById("coachSmartAutofill").checked;
+  state.coach.priority = document.getElementById("coachPriorityInput").value;
+  state.coach.notes = document.getElementById("coachNotesInput").value;
+  saveState();
+  renderCoach();
+}
+
+function renderCoach() {
+  const summaryEl = document.getElementById("coachSummaryCards");
+  const diagEl = document.getElementById("coachDiagnostics");
+  const schedEl = document.getElementById("coachScheduleAdvice");
+  if (!summaryEl || !diagEl || !schedEl) return;
+
+  const curKey = getMonthKey();
+  const allMonths = Object.keys(state.months || {}).sort();
+  const defaultStart = allMonths.length ? allMonths[0] : curKey;
+  if (!state.coach) state.coach = { cycleLength: "6", cycleStartMonth: defaultStart, phase: "auto", daysPerWeek: "4", smartAutofill: true, priority: "", notes: "" };
+  if (!state.coach.cycleStartMonth) state.coach.cycleStartMonth = defaultStart;
+  if (state.coach.smartAutofill === undefined) state.coach.smartAutofill = true;
+
+  document.getElementById("coachCycleLength").value = state.coach.cycleLength || "6";
+  document.getElementById("coachCycleStartMonth").value = state.coach.cycleStartMonth;
+  document.getElementById("coachPhaseSelect").value = state.coach.phase || "auto";
+  document.getElementById("coachDaysPerWeek").value = state.coach.daysPerWeek || "4";
+  document.getElementById("coachSmartAutofill").checked = state.coach.smartAutofill !== false;
+  document.getElementById("coachPriorityInput").value = state.coach.priority || "";
+  document.getElementById("coachNotesInput").value = state.coach.notes || "";
+
+  const mData = ensureMonthData(getMonthKey());
+  const plannedSetsByMuscle = {};
+  const doneSetsByMuscle = {};
+  let totalPlannedSlots = 0;
+  let totalDoneSlots = 0;
+  let totalCardioPlanned = 0;
+  let totalCardioDone = 0;
+
+  for (let w = 1; w <= 4; w++) {
+    DAYS_LIST.forEach(d => {
+      const slots = mData.weeks[w][d.id] || [];
+      slots.forEach(s => {
+        if (!s || !s.exercise) return;
+        const sets = Number(s.sets) || 0;
+        const mins = Number(s.minutes) || 0;
+        const mLow = (s.muscle || "").toLowerCase();
+        if (mLow === "cardio") {
+          totalCardioPlanned += mins;
+          if (s.done) totalCardioDone += mins;
+        } else if (s.muscle) {
+          plannedSetsByMuscle[s.muscle] = (plannedSetsByMuscle[s.muscle] || 0) + sets;
+          if (s.done) doneSetsByMuscle[s.muscle] = (doneSetsByMuscle[s.muscle] || 0) + sets;
+        }
+        if (sets > 0 || mins > 0) {
+          totalPlannedSlots++;
+          if (s.done) totalDoneSlots++;
+        }
+      });
+    });
+  }
+
+  const calEntries = Object.entries(mData.calendar || {});
+  const calAssigned = calEntries.filter(([, v]) => v && v.session);
+  const calCompleted = calAssigned.filter(([, v]) => v.done);
+
+  summaryEl.innerHTML = `
+    <div class="kpi-card">
+      <div class="kpi-label">Adherencia Rutina</div>
+      <div class="kpi-value">${totalDoneSlots} / ${totalPlannedSlots}</div>
+      <div class="kpi-sub">Ejercicios con carga/tiempo completados</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Calendario del Mes</div>
+      <div class="kpi-value">${calCompleted.length} / ${calAssigned.length}</div>
+      <div class="kpi-sub">Días agendados vs realizados</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Cardio Acumulado</div>
+      <div class="kpi-value">${totalCardioDone} min</div>
+      <div class="kpi-sub">Planificado: ${totalCardioPlanned} min</div>
+    </div>
+  `;
+
+  const alerts = [];
+  const keyGroups = ["Cuádriceps", "Femoral", "Glúteo", "Espalda", "Pecho", "Hombro", "Bíceps", "Tríceps", "Antebrazo", "Core"];
+  const missingPlanned = keyGroups.filter(g => (plannedSetsByMuscle[g] || 0) === 0);
+  const lowVolume = keyGroups.filter(g => (plannedSetsByMuscle[g] || 0) > 0 && (plannedSetsByMuscle[g] || 0) < 12);
+
+  if (missingPlanned.length > 0) {
+    alerts.push({
+      type: "warn",
+      title: `Grupos sin series planificadas este mes: ${missingPlanned.join(", ")}`,
+      text: "Tienes 0 series registradas para estos grupos en tus semanas S1–S4. Si quieres evitar descompensaciones, añade al menos 2–3 series semanales (8–12 al mes) en alguno de tus días."
+    });
+  } else {
+    alerts.push({
+      type: "good",
+      title: "Cobertura muscular completa en la planificación",
+      text: "Todos los grupos principales (incluido antebrazo y core) tienen trabajo asignado este mes."
+    });
+  }
+
+  if (lowVolume.length > 0) {
+    alerts.push({
+      type: "warn",
+      title: `Volumen mensual bajo (<12 series/mes) en: ${lowVolume.join(", ")}`,
+      text: "Para hipertrofia efectiva suelen funcionar mejor 8–16 series semanales en grupos grandes y 6–12 en grupos pequeños (antebrazo, gemelo, core)."
+    });
+  }
+
+  const pushSets = (plannedSetsByMuscle["Pecho"] || 0) + (plannedSetsByMuscle["Hombro"] || 0) + (plannedSetsByMuscle["Tríceps"] || 0);
+  const pullSets = (plannedSetsByMuscle["Espalda"] || 0) + (plannedSetsByMuscle["Bíceps"] || 0) + (plannedSetsByMuscle["Antebrazo"] || 0);
+  const legSets = (plannedSetsByMuscle["Cuádriceps"] || 0) + (plannedSetsByMuscle["Femoral"] || 0) + (plannedSetsByMuscle["Glúteo"] || 0) + (plannedSetsByMuscle["Gemelo"] || 0);
+
+  alerts.push({
+    type: "info",
+    title: `Balance Empuje / Tracción / Pierna: ${pushSets}s / ${pullSets}s / ${legSets}s`,
+    text: legSets < pushSets * 0.75
+      ? "Tu tren superior tiene bastante más volumen que pierna. Si buscas simetría y estética global, sube 2–4 series semanales de pierna."
+      : "Buena proporción entre empuje, tracción y tren inferior."
+  });
+
+  if (totalCardioPlanned === 0) {
+    alerts.push({
+      type: "info",
+      title: "Sin cardio registrado en el mes",
+      text: "Añadir 2 sesiones de 20–30 min de cardio suave/inclinado te ayudará a mejorar recuperación, salud cardiovascular y mantener limpio el % graso."
+    });
+  }
+
+  diagEl.innerHTML = alerts.map(a => `
+    <div class="coach-alert ${a.type}">
+      <strong>${a.title}</strong>
+      <p>${a.text}</p>
+    </div>
+  `).join("");
+
+  const phase = state.coach.phase || "hipertrofia";
+  const dpw = state.coach.daysPerWeek || "4";
+  let schedHtml = "";
+
+  if (dpw === "3" || dpw === "2") {
+    schedHtml += `
+      <div class="coach-alert good">
+        <strong>Recomendación Full Body activada (${dpw} días/sem)</strong>
+        <p>Al entrenar ${dpw} días por semana, sí te interesa convertir uno de tus días preconfigurados del calendario en una sesión <strong>Full Body</strong> (1 básico de pierna + 1 empuje + 1 tracción + hombro/core) para mantener frecuencia 2 en los grupos clave.</p>
+      </div>
+    `;
+  } else {
+    schedHtml += `
+      <div class="coach-alert info">
+        <strong>Con 4 días/semana: ¿conviene Full Body?</strong>
+        <p>Si cumples los 4 días de tu rutina (ej. Torso/Pierna o Empuje/Tracción/Pierna/Full-Upper), no necesitas un Full Body extra salvo en la semana que falles un día: ese día suelto conviértelo en Full Body para no dejar grupos sin estímulo.</p>
+      </div>
+    `;
+  }
+
+  const phaseTips = {
+    hipertrofia: "Mantén 2–3 repeticiones en recámara (RIR 2) en semanas 1–2, aprieta a RIR 1 en semana 3 y consolida cargas en semana 4.",
+    carga: "Semana/Mes de Carga: usa los valores predefinidos de la semana anterior e intenta subir +1 rep o +1,25/2,5 kg en los ejercicios principales.",
+    descarga: "Semana de Descarga (Deload): mantén los mismos ejercicios predefinidos pero baja 1 serie por ejercicio y reduce un 10–15% el peso para disipar fatiga articular y del SNC.",
+    definicion: "Definición: prioriza mantener los pesos máximos de cada grupo muscular aunque recortes 1 serie accesoria, y asegúrate de cumplir los minutos de cardio."
+  };
+
+  const cycleLenNum = Number(state.coach.cycleLength) || 6;
+  const startM = state.coach.cycleStartMonth || curKey;
+  const weekCards = [];
+  for (let w = 1; w <= 4; w++) {
+    const gWeek = getGlobalCycleWeek(startM, curKey, w);
+    const pos = ((gWeek - 1) % cycleLenNum) + 1;
+    const isDeload = (pos === cycleLenNum);
+    weekCards.push(`
+      <div class="coach-alert ${isDeload ? "warn" : "good"}" style="margin-bottom:8px;">
+        <strong>Semana ${w} del mes (Semana ${gWeek} del ciclo ${pos}/${cycleLenNum}): ${isDeload ? "DESCARGA RECOMENDADA" : "CARGA PROGRESIVA"}</strong>
+        <p>${isDeload
+          ? "Baja 1 serie en ejercicios principales y reduce ~10–15% el peso (o 20% en cardio) para disipar fatiga acumulada."
+          : (pos === cycleLenNum - 1
+            ? "Última semana antes de descarga: aprieta con buena técnica y deja 1–2 reps en recámara (RIR 1–2)."
+            : "Mantén la técnica limpia y aplica el incremento sugerido respecto a tu último registro.")}</p>
+      </div>
+    `);
+  }
+
+  schedHtml = weekCards.join("") + schedHtml + `
+    <div class="coach-alert">
+      <strong>Guía de aplicación para tu fase actual</strong>
+      <p>${phaseTips[phase] || "Modo automático activo: el sistema marca descarga en la última semana de tu ciclo (" + cycleLenNum + " semanas) y ajusta los incrementos según el grupo muscular."}</p>
+    </div>
+  `;
+  schedEl.innerHTML = schedHtml;
+}
+
+renderAll();
   }
 }
 
@@ -1821,6 +3081,8 @@ window.copyPreviousWeek = copyPreviousWeek;
 window.addDaySlot = addDaySlot;
 window.removeDaySlot = removeDaySlot;
 window.onSlotMuscleChange = onSlotMuscleChange;
+window.onSlotExerciseChange = onSlotExerciseChange;
+window.saveCoachSettings = saveCoachSettings;
 window.updateSlot = updateSlot;
 window.exportJSON = exportJSON;
 window.importJSON = importJSON;
@@ -1834,6 +3096,203 @@ window.closeModal = closeModal;
 window.saveDayModal = saveDayModal;
 window.addExercise = addExercise;
 window.deleteExercise = deleteExercise;
+
+
+function saveCoachSettings() {
+  if (!state.coach) state.coach = {};
+  state.coach.cycleLength = document.getElementById("coachCycleLength").value;
+  state.coach.cycleStartMonth = document.getElementById("coachCycleStartMonth").value;
+  state.coach.phase = document.getElementById("coachPhaseSelect").value;
+  state.coach.daysPerWeek = document.getElementById("coachDaysPerWeek").value;
+  state.coach.smartAutofill = document.getElementById("coachSmartAutofill").checked;
+  state.coach.priority = document.getElementById("coachPriorityInput").value;
+  state.coach.notes = document.getElementById("coachNotesInput").value;
+  saveState();
+  renderCoach();
+}
+
+function renderCoach() {
+  const summaryEl = document.getElementById("coachSummaryCards");
+  const diagEl = document.getElementById("coachDiagnostics");
+  const schedEl = document.getElementById("coachScheduleAdvice");
+  if (!summaryEl || !diagEl || !schedEl) return;
+
+  const curKey = getMonthKey();
+  const allMonths = Object.keys(state.months || {}).sort();
+  const defaultStart = allMonths.length ? allMonths[0] : curKey;
+  if (!state.coach) state.coach = { cycleLength: "6", cycleStartMonth: defaultStart, phase: "auto", daysPerWeek: "4", smartAutofill: true, priority: "", notes: "" };
+  if (!state.coach.cycleStartMonth) state.coach.cycleStartMonth = defaultStart;
+  if (state.coach.smartAutofill === undefined) state.coach.smartAutofill = true;
+
+  document.getElementById("coachCycleLength").value = state.coach.cycleLength || "6";
+  document.getElementById("coachCycleStartMonth").value = state.coach.cycleStartMonth;
+  document.getElementById("coachPhaseSelect").value = state.coach.phase || "auto";
+  document.getElementById("coachDaysPerWeek").value = state.coach.daysPerWeek || "4";
+  document.getElementById("coachSmartAutofill").checked = state.coach.smartAutofill !== false;
+  document.getElementById("coachPriorityInput").value = state.coach.priority || "";
+  document.getElementById("coachNotesInput").value = state.coach.notes || "";
+
+  const mData = ensureMonthData(getMonthKey());
+  const plannedSetsByMuscle = {};
+  const doneSetsByMuscle = {};
+  let totalPlannedSlots = 0;
+  let totalDoneSlots = 0;
+  let totalCardioPlanned = 0;
+  let totalCardioDone = 0;
+
+  for (let w = 1; w <= 4; w++) {
+    DAYS_LIST.forEach(d => {
+      const slots = mData.weeks[w][d.id] || [];
+      slots.forEach(s => {
+        if (!s || !s.exercise) return;
+        const sets = Number(s.sets) || 0;
+        const mins = Number(s.minutes) || 0;
+        const mLow = (s.muscle || "").toLowerCase();
+        if (mLow === "cardio") {
+          totalCardioPlanned += mins;
+          if (s.done) totalCardioDone += mins;
+        } else if (s.muscle) {
+          plannedSetsByMuscle[s.muscle] = (plannedSetsByMuscle[s.muscle] || 0) + sets;
+          if (s.done) doneSetsByMuscle[s.muscle] = (doneSetsByMuscle[s.muscle] || 0) + sets;
+        }
+        if (sets > 0 || mins > 0) {
+          totalPlannedSlots++;
+          if (s.done) totalDoneSlots++;
+        }
+      });
+    });
+  }
+
+  const calEntries = Object.entries(mData.calendar || {});
+  const calAssigned = calEntries.filter(([, v]) => v && v.session);
+  const calCompleted = calAssigned.filter(([, v]) => v.done);
+
+  summaryEl.innerHTML = `
+    <div class="kpi-card">
+      <div class="kpi-label">Adherencia Rutina</div>
+      <div class="kpi-value">${totalDoneSlots} / ${totalPlannedSlots}</div>
+      <div class="kpi-sub">Ejercicios con carga/tiempo completados</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Calendario del Mes</div>
+      <div class="kpi-value">${calCompleted.length} / ${calAssigned.length}</div>
+      <div class="kpi-sub">Días agendados vs realizados</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Cardio Acumulado</div>
+      <div class="kpi-value">${totalCardioDone} min</div>
+      <div class="kpi-sub">Planificado: ${totalCardioPlanned} min</div>
+    </div>
+  `;
+
+  const alerts = [];
+  const keyGroups = ["Cuádriceps", "Femoral", "Glúteo", "Espalda", "Pecho", "Hombro", "Bíceps", "Tríceps", "Antebrazo", "Core"];
+  const missingPlanned = keyGroups.filter(g => (plannedSetsByMuscle[g] || 0) === 0);
+  const lowVolume = keyGroups.filter(g => (plannedSetsByMuscle[g] || 0) > 0 && (plannedSetsByMuscle[g] || 0) < 12);
+
+  if (missingPlanned.length > 0) {
+    alerts.push({
+      type: "warn",
+      title: `Grupos sin series planificadas este mes: ${missingPlanned.join(", ")}`,
+      text: "Tienes 0 series registradas para estos grupos en tus semanas S1–S4. Si quieres evitar descompensaciones, añade al menos 2–3 series semanales (8–12 al mes) en alguno de tus días."
+    });
+  } else {
+    alerts.push({
+      type: "good",
+      title: "Cobertura muscular completa en la planificación",
+      text: "Todos los grupos principales (incluido antebrazo y core) tienen trabajo asignado este mes."
+    });
+  }
+
+  if (lowVolume.length > 0) {
+    alerts.push({
+      type: "warn",
+      title: `Volumen mensual bajo (<12 series/mes) en: ${lowVolume.join(", ")}`,
+      text: "Para hipertrofia efectiva suelen funcionar mejor 8–16 series semanales en grupos grandes y 6–12 en grupos pequeños (antebrazo, gemelo, core)."
+    });
+  }
+
+  const pushSets = (plannedSetsByMuscle["Pecho"] || 0) + (plannedSetsByMuscle["Hombro"] || 0) + (plannedSetsByMuscle["Tríceps"] || 0);
+  const pullSets = (plannedSetsByMuscle["Espalda"] || 0) + (plannedSetsByMuscle["Bíceps"] || 0) + (plannedSetsByMuscle["Antebrazo"] || 0);
+  const legSets = (plannedSetsByMuscle["Cuádriceps"] || 0) + (plannedSetsByMuscle["Femoral"] || 0) + (plannedSetsByMuscle["Glúteo"] || 0) + (plannedSetsByMuscle["Gemelo"] || 0);
+
+  alerts.push({
+    type: "info",
+    title: `Balance Empuje / Tracción / Pierna: ${pushSets}s / ${pullSets}s / ${legSets}s`,
+    text: legSets < pushSets * 0.75
+      ? "Tu tren superior tiene bastante más volumen que pierna. Si buscas simetría y estética global, sube 2–4 series semanales de pierna."
+      : "Buena proporción entre empuje, tracción y tren inferior."
+  });
+
+  if (totalCardioPlanned === 0) {
+    alerts.push({
+      type: "info",
+      title: "Sin cardio registrado en el mes",
+      text: "Añadir 2 sesiones de 20–30 min de cardio suave/inclinado te ayudará a mejorar recuperación, salud cardiovascular y mantener limpio el % graso."
+    });
+  }
+
+  diagEl.innerHTML = alerts.map(a => `
+    <div class="coach-alert ${a.type}">
+      <strong>${a.title}</strong>
+      <p>${a.text}</p>
+    </div>
+  `).join("");
+
+  const phase = state.coach.phase || "hipertrofia";
+  const dpw = state.coach.daysPerWeek || "4";
+  let schedHtml = "";
+
+  if (dpw === "3" || dpw === "2") {
+    schedHtml += `
+      <div class="coach-alert good">
+        <strong>Recomendación Full Body activada (${dpw} días/sem)</strong>
+        <p>Al entrenar ${dpw} días por semana, sí te interesa convertir uno de tus días preconfigurados del calendario en una sesión <strong>Full Body</strong> (1 básico de pierna + 1 empuje + 1 tracción + hombro/core) para mantener frecuencia 2 en los grupos clave.</p>
+      </div>
+    `;
+  } else {
+    schedHtml += `
+      <div class="coach-alert info">
+        <strong>Con 4 días/semana: ¿conviene Full Body?</strong>
+        <p>Si cumples los 4 días de tu rutina (ej. Torso/Pierna o Empuje/Tracción/Pierna/Full-Upper), no necesitas un Full Body extra salvo en la semana que falles un día: ese día suelto conviértelo en Full Body para no dejar grupos sin estímulo.</p>
+      </div>
+    `;
+  }
+
+  const phaseTips = {
+    hipertrofia: "Mantén 2–3 repeticiones en recámara (RIR 2) en semanas 1–2, aprieta a RIR 1 en semana 3 y consolida cargas en semana 4.",
+    carga: "Semana/Mes de Carga: usa los valores predefinidos de la semana anterior e intenta subir +1 rep o +1,25/2,5 kg en los ejercicios principales.",
+    descarga: "Semana de Descarga (Deload): mantén los mismos ejercicios predefinidos pero baja 1 serie por ejercicio y reduce un 10–15% el peso para disipar fatiga articular y del SNC.",
+    definicion: "Definición: prioriza mantener los pesos máximos de cada grupo muscular aunque recortes 1 serie accesoria, y asegúrate de cumplir los minutos de cardio."
+  };
+
+  const cycleLenNum = Number(state.coach.cycleLength) || 6;
+  const startM = state.coach.cycleStartMonth || curKey;
+  const weekCards = [];
+  for (let w = 1; w <= 4; w++) {
+    const gWeek = getGlobalCycleWeek(startM, curKey, w);
+    const pos = ((gWeek - 1) % cycleLenNum) + 1;
+    const isDeload = (pos === cycleLenNum);
+    weekCards.push(`
+      <div class="coach-alert ${isDeload ? "warn" : "good"}" style="margin-bottom:8px;">
+        <strong>Semana ${w} del mes (Semana ${gWeek} del ciclo ${pos}/${cycleLenNum}): ${isDeload ? "DESCARGA RECOMENDADA" : "CARGA PROGRESIVA"}</strong>
+        <p>${isDeload
+          ? "Baja 1 serie en ejercicios principales y reduce ~10–15% el peso (o 20% en cardio) para disipar fatiga acumulada."
+          : (pos === cycleLenNum - 1
+            ? "Última semana antes de descarga: aprieta con buena técnica y deja 1–2 reps en recámara (RIR 1–2)."
+            : "Mantén la técnica limpia y aplica el incremento sugerido respecto a tu último registro.")}</p>
+      </div>
+    `);
+  }
+
+  schedHtml = weekCards.join("") + schedHtml + `
+    <div class="coach-alert">
+      <strong>Guía de aplicación para tu fase actual</strong>
+      <p>${phaseTips[phase] || "Modo automático activo: el sistema marca descarga en la última semana de tu ciclo (" + cycleLenNum + " semanas) y ajusta los incrementos según el grupo muscular."}</p>
+    </div>
+  `;
+  schedEl.innerHTML = schedHtml;
+}
 
 renderAll();
 </script>
