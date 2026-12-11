@@ -1211,6 +1211,53 @@ function getLastExerciseRecord(exerciseName, excludeMonthKey, excludeWeek, exclu
 }
 
 
+const AVAILABLE_DUMBBELL_WEIGHTS = [
+  1, 2, 3, 4, 5, 6, 7, 7.5, 8, 9, 10,
+  12.5, 15, 17.5, 20, 22.5, 25, 27.5, 30, 32.5, 35, 37.5, 40, 42.5, 45, 47.5, 50
+];
+
+function snapToAvailableDumbbell(targetWeight, currentWeight) {
+  if (!targetWeight || targetWeight <= 0) return 0;
+  const list = AVAILABLE_DUMBBELL_WEIGHTS;
+  if (currentWeight && targetWeight > currentWeight) {
+    // Pick the smallest available dumbbell strictly greater than currentWeight (or nearest >= targetWeight)
+    const higherOrEqual = list.filter(w => w >= targetWeight);
+    if (higherOrEqual.length > 0) return higherOrEqual[0];
+    return list[list.length - 1];
+  }
+  if (currentWeight && targetWeight < currentWeight) {
+    const lowerOrEqual = list.filter(w => w <= targetWeight);
+    if (lowerOrEqual.length > 0) return lowerOrEqual[lowerOrEqual.length - 1];
+    return list[0];
+  }
+  // Nearest available dumbbell
+  let best = list[0];
+  let bestDiff = Math.abs(list[0] - targetWeight);
+  for (const w of list) {
+    const diff = Math.abs(w - targetWeight);
+    if (diff < bestDiff) {
+      best = w;
+      bestDiff = diff;
+    }
+  }
+  return best;
+}
+
+function isDumbbellOrSmallIncremental(slot) {
+  const ex = (slot.exercise || "").toLowerCase();
+  const muscle = (slot.muscle || "").toLowerCase();
+  if (ex.includes("mancuerna") || ex.includes("mancuernas") || ex.includes("zancada") || ex.includes("búlgara") || ex.includes("bulgara")) {
+    return true;
+  }
+  if (muscle === "hombro" || muscle === "bíceps" || muscle === "tríceps") {
+    // Avoid bar/cable/machine-only heavy assumptions if user uses dumbbell increments, except explicit barra/polea/maquina/prensa/jalon/remo
+    if (!ex.includes("barra") && !ex.includes("polea") && !ex.includes("máquina") && !ex.includes("maquina") && !ex.includes("jalon") && !ex.includes("jalón") && !ex.includes("prensa")) {
+      return true;
+    }
+  }
+  return false;
+}
+
 function computeSmartProgression(slot, lastRecord, mKey, w) {
   if (!lastRecord) return null;
   const muscle = (slot.muscle || "").toLowerCase();
@@ -1221,6 +1268,7 @@ function computeSmartProgression(slot, lastRecord, mKey, w) {
   const absWeek = getGlobalCycleWeek(startKey, mKey, w);
   const posInCycle = ((absWeek - 1) % cycleLen) + 1;
   const isDeloadWeek = (coachCfg.phase === "descarga") || (posInCycle === cycleLen);
+  const useDumbbellList = isDumbbellOrSmallIncremental(slot);
 
   if (muscle === "cardio") {
     const mins = Number(lastRecord.minutes) || 0;
@@ -1263,7 +1311,13 @@ function computeSmartProgression(slot, lastRecord, mKey, w) {
 
   if (isDeloadWeek) {
     const deloadSets = sets > 2 ? sets - 1 : sets;
-    const deloadWeight = weight > 0 ? Math.max(0, Math.round((weight * 0.875) * 2) / 2) : 0;
+    let deloadWeight = 0;
+    if (weight > 0) {
+      const rawDeload = weight * 0.875;
+      deloadWeight = useDumbbellList
+        ? snapToAvailableDumbbell(rawDeload, weight)
+        : Math.max(0, Math.round(rawDeload * 2) / 2);
+    }
     return {
       sets: deloadSets ? String(deloadSets) : "",
       reps: reps ? String(reps) : "",
@@ -1275,11 +1329,7 @@ function computeSmartProgression(slot, lastRecord, mKey, w) {
     };
   }
 
-  // Determine step increment by muscle & exercise type:
-  // 1) Lateral raises / rear delts / small isolation: prefer +1 to +2 reps first before jumping weight
-  // 2) Heavy lower body (sentadilla, prensa, hip thrust, peso muerto rumano, hack): +2.5 to +5 kg
-  // 3) Upper body presses/rows/pulldowns: +1 to +2.5 kg depending on current load
-  const isLateralOrRear = ex.includes("lateral") || ex.includes("pájaro") || ex.includes("face pull") || muscle === "hombro" && ex.includes("elevacion");
+  const isLateralOrRear = ex.includes("lateral") || ex.includes("pájaro") || ex.includes("face pull") || (muscle === "hombro" && ex.includes("elevacion"));
   const isSmallArmOrAntebrazo = muscle === "bíceps" || muscle === "tríceps" || muscle === "antebrazo" || muscle === "gemelo";
   const isHeavyLeg = muscle === "cuádriceps" || muscle === "femoral" || muscle === "glúteo" || ex.includes("prensa") || ex.includes("sentadilla") || ex.includes("hip thrust") || ex.includes("rumano") || ex.includes("hack");
 
@@ -1292,41 +1342,64 @@ function computeSmartProgression(slot, lastRecord, mKey, w) {
     if (isLateralOrRear) {
       if (reps < 15) {
         nextReps = reps + 2;
-        note = `Aislamiento hombro: sube a ${nextReps} reps manteniendo ${weight} kg (evita saltos bruscos)`;
+        note = `Aislamiento hombro: sube a ${nextReps} reps manteniendo ${weight} kg`;
       } else {
-        const step = weight >= 14 ? 2 : 1;
-        nextWeight = Math.round((weight + step) * 2) / 2;
+        const rawNext = weight + (weight >= 10 ? 2.5 : 1);
+        nextWeight = useDumbbellList ? snapToAvailableDumbbell(rawNext, weight) : Math.round(rawNext * 2) / 2;
         nextReps = 12;
-        note = `Sube a ${nextWeight} kg y ajusta a ${nextReps} reps`;
+        note = `Sube a ${nextWeight} kg (mancuerna real) y ajusta a ${nextReps} reps`;
       }
     } else if (isSmallArmOrAntebrazo) {
       if (reps < 12) {
         nextReps = reps + 1;
         note = `Sube +1 rep (${nextReps} reps) con ${weight} kg`;
       } else {
-        const step = weight >= 20 ? 2 : 1;
-        nextWeight = Math.round((weight + step) * 2) / 2;
+        const rawNext = weight + (weight >= 10 ? 2.5 : 1);
+        nextWeight = useDumbbellList ? snapToAvailableDumbbell(rawNext, weight) : Math.round(rawNext * 2) / 2;
         nextReps = 10;
         note = `Sube a ${nextWeight} kg con ${nextReps} reps`;
       }
     } else if (isHeavyLeg) {
-      const step = weight >= 80 ? 5 : 2.5;
-      if (reps >= 8) {
-        nextWeight = Math.round((weight + step) * 2) / 2;
-        note = `Básico pierna: sube +${step} kg (${nextWeight} kg) · ${reps} reps`;
+      if (useDumbbellList) {
+        if (reps >= 10) {
+          const rawNext = weight + (weight >= 10 ? 2.5 : 1);
+          nextWeight = snapToAvailableDumbbell(rawNext, weight);
+          nextReps = 8;
+          note = `Sube a ${nextWeight} kg (mancuerna real) y ajusta a ${nextReps} reps`;
+        } else {
+          nextReps = reps + 1;
+          note = `Sube +1 rep (${nextReps} reps) con ${weight} kg`;
+        }
       } else {
-        nextReps = reps + 1;
-        note = `Básico pierna: sube +1 rep (${nextReps} reps) con ${weight} kg`;
+        const step = weight >= 80 ? 5 : 2.5;
+        if (reps >= 8) {
+          nextWeight = Math.round((weight + step) * 2) / 2;
+          note = `Básico pierna: sube +${step} kg (${nextWeight} kg) · ${reps} reps`;
+        } else {
+          nextReps = reps + 1;
+          note = `Básico pierna: sube +1 rep (${nextReps} reps) con ${weight} kg`;
+        }
       }
     } else {
-      // Chest, back, presses, rows
-      const step = weight >= 50 ? 2.5 : (weight >= 20 ? 1.5 : 1);
-      if (reps >= 8) {
-        nextWeight = Math.round((weight + step) * 2) / 2;
-        note = `Carga sugerida: ${nextWeight} kg (+${step} kg) · ${reps} reps`;
+      if (useDumbbellList) {
+        if (reps >= 10) {
+          const rawNext = weight + (weight >= 10 ? 2.5 : 1);
+          nextWeight = snapToAvailableDumbbell(rawNext, weight);
+          nextReps = 8;
+          note = `Carga sugerida: ${nextWeight} kg (mancuerna real) · ${nextReps} reps`;
+        } else {
+          nextReps = reps + 1;
+          note = `Sube +1 rep (${nextReps} reps) con ${weight} kg`;
+        }
       } else {
-        nextReps = reps + 1;
-        note = `Sube +1 rep (${nextReps} reps) con ${weight} kg`;
+        const step = weight >= 50 ? 2.5 : 2.5;
+        if (reps >= 8) {
+          nextWeight = Math.round((weight + step) * 2) / 2;
+          note = `Carga sugerida: ${nextWeight} kg (+${step} kg) · ${reps} reps`;
+        } else {
+          nextReps = reps + 1;
+          note = `Sube +1 rep (${nextReps} reps) con ${weight} kg`;
+        }
       }
     }
   } else {
